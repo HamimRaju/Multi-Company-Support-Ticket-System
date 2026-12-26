@@ -1,0 +1,21 @@
+node_modules/
+.next/
+dist/
+coverage/
+*.log
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Secrets / local env (keep .env.example committed)
+.env
+.env.*
+!.env.example
+api/.env
+web/.env.local
+
+# Prisma generated client
+api/src/generated/
+
+# Reference-only kit (contains private links; keep out of the public repo)
+ticket-assessment-kit/
