@@ -1,18 +1,16 @@
 import type { Config } from "tailwindcss";
-// Harbor Support baseline: plum #714086 on soft neutral canvas (#FCF9FD, kit variant-c).
-// Legacy `coral` token names kept as plum aliases so existing mock components retheme
-// without a mass rename; Prompt 4 will rename tokens during the real UI wiring.
+// Design tokens ported verbatim from the Stitch screens in web/stitch/
+// (coral #D43A2C primary, canvas #F7F5F8, PT Serif/Sans/Mono). Implemented 1:1
+// against those files — this supersedes the earlier plum remap experiment.
 export default {
   darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        plum: "#714086", "on-plum": "#FFFFFF", "plum-hover": "#5E346E",
-        "plum-container": "#F0E5F4", "on-plum-container": "#392B3F", "plum-subtle": "#F0E5F4",
-        coral: "#714086", "on-coral": "#FFFFFF", "coral-hover": "#5E346E",
-        "coral-container": "#F0E5F4", "on-coral-container": "#392B3F", "coral-subtle": "#F0E5F4",
-        canvas: "#FCF9FD", "on-canvas": "#0B1221", surface: "#FFFFFF", "on-surface": "#0B1221",
+        coral: "#D43A2C", "on-coral": "#FFFFFF", "coral-hover": "#B82E22",
+        "coral-container": "#FFDAD5", "on-coral-container": "#690001", "coral-subtle": "#FFEDEA",
+        canvas: "#F7F5F8", "on-canvas": "#0B1221", surface: "#FFFFFF", "on-surface": "#0B1221",
         "surface-muted": "#F2F4F8", "on-surface-muted": "#334155",
         "surface-subtle": "#FAFBFC", "on-surface-subtle": "#526075",
         outline: "#CBD5E1", "outline-subtle": "#E2E8F0",

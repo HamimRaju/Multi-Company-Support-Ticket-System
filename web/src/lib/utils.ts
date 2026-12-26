@@ -19,6 +19,21 @@ export function formatDateTime(iso: string): string {
   }) + " UTC";
 }
 
+export function formatTime(iso: string): string {
+  const d = new Date(iso);
+  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
+}
+
+/** Compact relative SLA text, e.g. "18m", "2h 05m", "1d 3h". */
+export function formatDurationShort(ms: number): string {
+  const abs = Math.abs(ms);
+  const m = Math.floor(abs / 60000);
+  if (m < 60) return `${Math.max(1, m)}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ${pad(m % 60)}m`;
+  return `${Math.floor(h / 24)}d ${h % 24}h`;
+}
+
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;

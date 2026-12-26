@@ -17,6 +17,7 @@
   -webkit-font-smoothing: antialiased; user-select: none;
 }
 .table-card-shadow { box-shadow: 0 1px 2px rgba(11,18,33,.04), 0 8px 24px -8px rgba(11,18,33,.07); }
+.card-shadow { box-shadow: 0 1px 2px rgba(11,18,33,.04), 0 8px 24px -8px rgba(11,18,33,.07); }
 
 .btn-world-class {
   position: relative; overflow: hidden;

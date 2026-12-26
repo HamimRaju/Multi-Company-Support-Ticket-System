@@ -108,5 +108,11 @@ Test logins (demo only): `admin@company-a.harbor.test`, `agent@company-a.harbor.
 3. Run the incognito smoke checklist on the live URLs incl. a manual 375/768/1440 viewport pass.
 4. `git push` this repo to your provider; submit **both** repo + live-demo links via the invitation channel (never a private/kit link); keep the demo online until the interview.
 
+## Post-Prompt 6 redesign — implemented from web/stitch (supersedes plum)
+- Restored the exact Stitch design tokens in `web/tailwind.config.ts` (coral `#D43A2C`, canvas `#F7F5F8`, navy `#0B1221`, PT Serif/Sans/Mono) — the earlier plum remap is gone from code (grep clean); reuses Stitch CSS helpers already in `globals.css` (`.btn-world-class`, `.table-card-shadow`, `.quick-accounts-glass`) + added `.card-shadow`.
+- Rebuilt all five screens 1:1 from the Stitch desktop/mobile files: login split-card (navy panel, glass quick-accounts segmented switcher, notched inputs, offline toast); top shell (company badge, role pill, nav tabs, live-socket pill, logout); queue (serif headline, toolbar card, summary strip, mono uppercase table, in-card pagination, skeleton rows, mobile cards); detail (title bar pills, message cards with role chips, slate internal-note cards, sticky segmented composer, workflow card + audit timeline rail, closed banner); customer portal (list + conversation panes, resolved notice, create-ticket modal with dropzone, mobile list→detail views); agents (roster pills + search, table card, Add/confirm modals, collapsible activity log).
+- Fidelity deviations (deliberate, backend-driven): no fake notifications/KPIs, no staff “New Ticket” button (customers create), JWT pill instead of mock “SSO”, no Workload column (no per-agent API), activity log shows real recent tickets, company names/IDs from API instead of mock data.
+- Verification: `npm run build` ✅ EXIT 0 (twice; first prod-server smoke hit a pre-existing `next dev` on :3000 sharing `.next` — left untouched, smoke rerun on :3101: all routes 200, Stitch login markers present). User should restart their :3000 dev server to clear the stale prod `.next` it now shares.
+
 ## Final status
 - Prompts 0–6 complete as far as executable in this environment. Open items are only the hosted deployment + manual viewport/push/submit steps above, and the optional bonus email queue.
