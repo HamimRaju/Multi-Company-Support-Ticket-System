@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-serif: "PT Serif", serif;
+  --font-sans: "PT Sans", sans-serif;
+  --font-mono: "PT Mono", monospace;
+}
+.font-display, .font-headline { font-family: var(--font-serif); }
+
+.material-symbols-outlined {
+  display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+  box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+  font-family: "Material Symbols Outlined"; font-weight: normal; font-style: normal;
+  letter-spacing: normal; text-transform: none; word-wrap: normal;
+  -webkit-font-smoothing: antialiased; user-select: none;
+}
+.table-card-shadow { box-shadow: 0 1px 2px rgba(11,18,33,.04), 0 8px 24px -8px rgba(11,18,33,.07); }
+
+.btn-world-class {
+  position: relative; overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 4px 14px -2px rgba(212,58,44,.35);
+  transition: transform 220ms cubic-bezier(.22,1,.36,1), box-shadow 220ms cubic-bezier(.22,1,.36,1), background-color 180ms ease-out;
+}
+.btn-world-class::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.24) 50%, transparent 75%);
+  transform: translateX(-120%); transition: transform 600ms cubic-bezier(.22,1,.36,1); pointer-events: none;
+}
+.btn-world-class:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.36), 0 12px 24px -4px rgba(212,58,44,.45); }
+.btn-world-class:hover::after { transform: translateX(120%); }
+.btn-world-class:active { transform: translateY(0) scale(.99); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 2px 8px -2px rgba(212,58,44,.35); }
+
+.quick-accounts-glass {
+  background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.03) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 12px 28px -8px rgba(0,0,0,.45);
+}

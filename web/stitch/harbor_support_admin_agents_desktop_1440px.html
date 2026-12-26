@@ -1,0 +1,894 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harbor Support — Agents (Admin)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral': '#D43A2C',
+        'on-coral': '#FFFFFF',
+        'coral-hover': '#B82E22',
+        'coral-container': '#FFDAD5',
+        'on-coral-container': '#690001',
+        'coral-subtle': '#FFEDEA',
+        'canvas': '#F7F5F8',
+        'on-canvas': '#0B1221',
+        'surface': '#FFFFFF',
+        'on-surface': '#0B1221',
+        'surface-muted': '#F2F4F8',
+        'on-surface-muted': '#334155',
+        'surface-subtle': '#FAFBFC',
+        'on-surface-subtle': '#526075',
+        'outline': '#CBD5E1',
+        'outline-subtle': '#E2E8F0',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#451A03',
+        'success': '#146C43',
+        'on-success': '#FFFFFF',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#0A3622',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"PT Serif"', 'sans-serif'],
+        'headline': ['"PT Serif"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"PT Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=PT+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Preview State Strip -->
+    <div class="w-full border-b border-outline-subtle bg-surface-muted/70 px-6 py-2">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle uppercase">Admin View</span>
+          <div class="inline-flex items-center rounded-full border border-outline-subtle bg-surface p-0.5 gap-1" role="tablist" aria-label="Admin view state preview">
+            <button type="button" data-state-btn="live" class="state-tab rounded-full bg-coral text-on-coral px-3 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">Live</span>
+            </button>
+            <button type="button" data-state-btn="skeleton" class="state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">Skeleton</span>
+            </button>
+            <button type="button" data-state-btn="empty" class="state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">Empty</span>
+            </button>
+            <button type="button" data-state-btn="modal-add" class="state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">Add Modal</span>
+            </button>
+            <button type="button" data-state-btn="modal-confirm" class="state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">Deactivate Confirm</span>
+            </button>
+          </div>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle">Role-scoped: Company A Admins only</span>
+      </div>
+    </div>
+
+    <!-- Top Application Shell -->
+    <header class="w-full border-b border-outline-subtle bg-surface px-6 py-3">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-6">
+
+        <!-- Left: Brand Mark + Company Badge + ADMIN Pill + Navigation Tabs -->
+        <div class="flex items-center gap-5">
+          <div class="flex items-center gap-2.5">
+            <svg class="h-8 w-8 shrink-0 text-on-surface" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M6 12C6 9.79086 7.79086 8 10 8H11.5V18.5C11.5 22.0899 14.4101 25 18 25C21.5899 25 24.5 22.0899 24.5 18.5V8H26C28.2091 8 30 9.79086 30 12V18.5C30 25.1274 24.6274 30.5 18 30.5C11.3726 30.5 6 25.1274 6 18.5V12Z" fill="currentColor"></path>
+              <circle class="text-coral" cx="18" cy="8.5" r="3" fill="currentColor"></circle>
+              <rect class="text-coral" x="15.5" y="13.5" width="5" height="8" rx="2.5" fill="currentColor"></rect>
+            </svg>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface font-bold tracking-tight">Harbor Support</span>
+          </div>
+
+          <div class="h-5 w-px bg-outline-subtle" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2">
+            <span data-component-id="badge-company" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1.5 rounded-full border border-outline-subtle bg-surface-muted text-on-surface-muted px-3 py-1 font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-md text-coral" aria-hidden="true">domain</span>
+              <span data-design-text-token="label-sm">Company A</span>
+            </span>
+
+            <span data-component-id="badge-role" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full border border-outline-subtle bg-coral-subtle text-on-coral-container px-2.5 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">ADMIN</span>
+            </span>
+          </div>
+
+          <div class="h-5 w-px bg-outline-subtle" aria-hidden="true"></div>
+
+          <nav aria-label="Workspace navigation" class="flex items-center gap-1">
+            <a href="../harbor-queue-desktop/HarborQueueDesktop.html" class="inline-flex items-center gap-1.5 rounded-md text-on-surface-muted hover:bg-surface-muted hover:text-on-surface px-3.5 py-2 font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">inbox</span>
+              <span data-design-text-token="label-lg">Queue</span>
+            </a>
+            <a href="#agents" aria-current="page" class="inline-flex items-center gap-1.5 rounded-md bg-coral-subtle text-on-coral-container px-3.5 py-2 font-label text-label-lg">
+              <span class="material-symbols-outlined text-body-lg text-coral" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg">Agents</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Right: Live Socket Dot + Logout Button -->
+        <div class="flex items-center gap-3">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-2 rounded-full bg-success-container text-on-success-container px-3 py-1 font-label text-label-sm">
+            <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Live socket</span>
+          </span>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-1.5 rounded-md border border-outline bg-surface text-on-surface px-3.5 py-2 font-label text-label-lg hover:bg-surface-muted transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+            <span class="material-symbols-outlined text-body-lg text-on-surface-muted" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Log out</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-6 flex flex-col gap-6">
+
+      <!-- Header Bar -->
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-canvas">Agents</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+            Manage support agents scoped to Company A. Cross-company agent access is strictly isolated.
+          </p>
+        </div>
+
+        <button id="open-add-agent-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-2 rounded-md bg-coral text-on-coral px-5 py-2.5 font-label text-label-lg hover:bg-coral-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 shrink-0">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">person_add</span>
+          <span data-design-text-token="label-lg">+ Add Agent</span>
+        </button>
+      </div>
+
+      <!-- Agents Table Card -->
+      <section aria-label="Company A agents" class="rounded-xl border border-outline-subtle bg-surface shadow-[0_1px_2px_rgba(11,18,33,0.04),0_8px_24px_-8px_rgba(11,18,33,0.07)] overflow-hidden">
+
+        <!-- Table Toolbar: Roster Filter Pills + Search -->
+        <div class="px-5 py-3.5 border-b border-outline-subtle bg-surface-subtle/50 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="inline-flex items-center rounded-lg border border-outline-subtle bg-surface p-0.5 gap-0.5" role="tablist" aria-label="Filter agents by status">
+              <button type="button" data-roster-filter="all" class="roster-filter-btn rounded-md bg-on-surface text-surface px-3 py-1 font-label text-label-sm font-bold transition-colors">
+                All <span id="count-all" class="ml-1 font-mono text-mono-sm opacity-80">4</span>
+              </button>
+              <button type="button" data-roster-filter="active" class="roster-filter-btn rounded-md text-on-surface-muted hover:text-on-surface px-3 py-1 font-label text-label-sm font-bold transition-colors">
+                Active <span id="count-active" class="ml-1 font-mono text-mono-sm opacity-75">3</span>
+              </button>
+              <button type="button" data-roster-filter="inactive" class="roster-filter-btn rounded-md text-on-surface-muted hover:text-on-surface px-3 py-1 font-label text-label-sm font-bold transition-colors">
+                Inactive <span id="count-inactive" class="ml-1 font-mono text-mono-sm opacity-75">1</span>
+              </button>
+            </div>
+            <span class="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-outline-subtle bg-surface px-2.5 py-1 font-mono text-mono-sm text-on-surface-muted">
+              <span class="h-1.5 w-1.5 rounded-full bg-coral"></span>
+              <span id="total-open-load">12 open tickets assigned</span>
+            </span>
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <span class="material-symbols-outlined text-body-lg text-on-surface-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="agent-search-input" type="search" placeholder="Search name or email..." aria-label="Search agents" class="w-full rounded-md border border-outline bg-surface pl-9 pr-3 py-1.5 font-body text-body-sm text-on-surface placeholder:text-on-surface-subtle focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container">
+          </div>
+        </div>
+
+        <!-- Table Live State -->
+        <div id="agents-table-wrap">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline-subtle bg-surface-subtle/80">
+                <th scope="col" class="px-5 py-3 font-mono text-mono-sm font-bold text-on-surface-subtle tracking-wider uppercase">Agent</th>
+                <th scope="col" class="px-5 py-3 font-mono text-mono-sm font-bold text-on-surface-subtle tracking-wider uppercase">Email</th>
+                <th scope="col" class="px-5 py-3 font-mono text-mono-sm font-bold text-on-surface-subtle tracking-wider uppercase">Role</th>
+                <th scope="col" class="px-5 py-3 font-mono text-mono-sm font-bold text-on-surface-subtle tracking-wider uppercase">Status</th>
+                <th scope="col" class="px-5 py-3 font-mono text-mono-sm font-bold text-on-surface-subtle tracking-wider uppercase">Workload</th>
+                <th scope="col" class="px-5 py-3 font-mono text-mono-sm font-bold text-on-surface-subtle tracking-wider uppercase text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="agents-tbody" class="divide-y divide-outline-subtle">
+              <!-- Populated by script -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Skeleton Loading State -->
+        <div id="agents-skeleton-wrap" hidden class="divide-y divide-outline-subtle">
+          <div class="px-5 py-4 flex items-center justify-between gap-4 animate-pulse">
+            <div class="flex items-center gap-3 w-48">
+              <div class="h-9 w-9 rounded-full bg-surface-muted"></div>
+              <div class="h-4 w-32 rounded bg-surface-muted"></div>
+            </div>
+            <div class="h-4 w-44 rounded bg-surface-muted"></div>
+            <div class="h-6 w-16 rounded-md bg-surface-muted"></div>
+            <div class="h-6 w-20 rounded-full bg-surface-muted"></div>
+            <div class="h-4 w-24 rounded bg-surface-muted"></div>
+            <div class="flex items-center gap-2">
+              <div class="h-8 w-16 rounded-md bg-surface-muted"></div>
+              <div class="h-8 w-24 rounded-md bg-surface-muted"></div>
+            </div>
+          </div>
+          <div class="px-5 py-4 flex items-center justify-between gap-4 animate-pulse">
+            <div class="flex items-center gap-3 w-48">
+              <div class="h-9 w-9 rounded-full bg-surface-muted"></div>
+              <div class="h-4 w-28 rounded bg-surface-muted"></div>
+            </div>
+            <div class="h-4 w-48 rounded bg-surface-muted"></div>
+            <div class="h-6 w-16 rounded-md bg-surface-muted"></div>
+            <div class="h-6 w-20 rounded-full bg-surface-muted"></div>
+            <div class="h-4 w-24 rounded bg-surface-muted"></div>
+            <div class="flex items-center gap-2">
+              <div class="h-8 w-16 rounded-md bg-surface-muted"></div>
+              <div class="h-8 w-24 rounded-md bg-surface-muted"></div>
+            </div>
+          </div>
+          <div class="px-5 py-4 flex items-center justify-between gap-4 animate-pulse">
+            <div class="flex items-center gap-3 w-48">
+              <div class="h-9 w-9 rounded-full bg-surface-muted"></div>
+              <div class="h-4 w-36 rounded bg-surface-muted"></div>
+            </div>
+            <div class="h-4 w-40 rounded bg-surface-muted"></div>
+            <div class="h-6 w-16 rounded-md bg-surface-muted"></div>
+            <div class="h-6 w-20 rounded-full bg-surface-muted"></div>
+            <div class="h-4 w-24 rounded bg-surface-muted"></div>
+            <div class="flex items-center gap-2">
+              <div class="h-8 w-16 rounded-md bg-surface-muted"></div>
+              <div class="h-8 w-24 rounded-md bg-surface-muted"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="agents-empty-wrap" hidden class="px-6 py-14 flex flex-col items-center justify-center text-center gap-3">
+          <div class="h-12 w-12 rounded-full bg-surface-muted flex items-center justify-center text-on-surface-subtle">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">group_off</span>
+          </div>
+          <div class="flex flex-col gap-1 max-w-md">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No agents in Company A yet</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+              Add your first support agent to start assigning Company A tickets and tracking SLA coverage.
+            </p>
+          </div>
+          <button id="empty-add-agent-btn" type="button" class="inline-flex items-center gap-2 rounded-md bg-coral text-on-coral px-4 py-2 font-label text-label-lg hover:bg-coral-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-lg">+ Add Agent</span>
+          </button>
+        </div>
+
+      </section>
+
+      <!-- Collapsible Company Activity Log Preview -->
+      <section aria-label="Company Activity Log" class="rounded-xl border border-outline-subtle bg-surface shadow-[0_1px_2px_rgba(11,18,33,0.04),0_8px_24px_-8px_rgba(11,18,33,0.07)] overflow-hidden">
+        <button id="activity-toggle-btn" type="button" aria-expanded="true" aria-controls="activity-log-body" class="w-full px-5 py-3.5 bg-surface-subtle/60 border-b border-outline-subtle flex items-center justify-between gap-4 text-left hover:bg-surface-muted/50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+          <div class="flex items-center gap-3">
+            <span class="h-8 w-8 rounded-lg bg-coral-subtle/60 text-coral flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">history</span>
+            </span>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span data-design-text-token="title-md" class="font-title text-title-md font-bold text-on-surface">Company Activity Log</span>
+              <span class="inline-flex items-center gap-1.5 rounded-md border border-outline-subtle bg-surface px-2 py-0.5 font-mono text-mono-sm text-on-surface-subtle">
+                <span class="h-1.5 w-1.5 rounded-full bg-success"></span>
+                <span>Immutable · 4 events</span>
+              </span>
+            </div>
+          </div>
+          <div class="inline-flex items-center gap-1.5 rounded-md border border-outline-subtle bg-surface px-2.5 py-1 text-on-surface-muted">
+            <span id="activity-toggle-label" data-design-text-token="label-sm" class="font-label text-label-sm font-bold">Hide</span>
+            <span id="activity-toggle-icon" class="material-symbols-outlined text-body-md" aria-hidden="true">expand_less</span>
+          </div>
+        </button>
+
+        <div id="activity-log-body" class="p-5 bg-surface-subtle/30">
+          <ul class="relative flex flex-col gap-3.5 before:absolute before:left-[15px] before:top-4 before:bottom-4 before:w-px before:bg-outline-subtle">
+            <li class="relative pl-11">
+              <span class="absolute left-0 top-2 h-8 w-8 rounded-full border border-outline-subtle bg-surface shadow-sm flex items-center justify-center">
+                <span class="material-symbols-outlined text-body-md text-on-surface-muted" aria-hidden="true">person_off</span>
+              </span>
+              <div class="rounded-xl border border-outline-subtle bg-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:border-outline transition-colors">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="rounded-md border border-outline-subtle bg-surface-subtle px-2 py-0.5 font-mono text-mono-sm font-bold text-on-surface-muted">Agent Status</span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                    <span class="font-bold">Marcus Vance</span> updated <span class="font-bold">Devon Brooks</span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span data-design-text-token="mono-sm" class="inline-flex items-center gap-1.5 rounded-md border border-outline-subtle bg-surface-subtle px-2.5 py-1 font-mono text-mono-sm">
+                    <span class="text-on-surface-subtle line-through">Active</span>
+                    <span class="text-on-surface-subtle">→</span>
+                    <span class="font-bold text-on-surface">Inactive</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle shrink-0">Today, 13:15 UTC</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="relative pl-11">
+              <span class="absolute left-0 top-2 h-8 w-8 rounded-full border border-outline-subtle bg-surface shadow-sm flex items-center justify-center">
+                <span class="material-symbols-outlined text-body-md text-coral" aria-hidden="true">assignment_ind</span>
+              </span>
+              <div class="rounded-xl border border-outline-subtle bg-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:border-outline transition-colors">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="rounded-md border border-outline-subtle bg-surface-subtle px-2 py-0.5 font-mono text-mono-sm font-bold text-on-surface-muted">Assignment</span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold">Marcus Vance</span>
+                    <span>reassigned</span>
+                    <span class="inline-flex items-center rounded-md border border-outline-subtle bg-surface-subtle px-1.5 py-0.5 font-mono text-mono-sm"><span class="text-on-surface-subtle">HS-</span><span class="font-bold text-on-surface">1042</span></span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span data-design-text-token="mono-sm" class="inline-flex items-center gap-1.5 rounded-md border border-outline-subtle bg-surface-subtle px-2.5 py-1 font-mono text-mono-sm">
+                    <span class="text-on-surface-subtle line-through">Unassigned</span>
+                    <span class="text-on-surface-subtle">→</span>
+                    <span class="font-bold text-on-surface">Elena Rostova</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle shrink-0">Today, 12:40 UTC</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="relative pl-11">
+              <span class="absolute left-0 top-2 h-8 w-8 rounded-full border border-outline-subtle bg-surface shadow-sm flex items-center justify-center">
+                <span class="material-symbols-outlined text-body-md text-warning" aria-hidden="true">flag</span>
+              </span>
+              <div class="rounded-xl border border-outline-subtle bg-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:border-outline transition-colors">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="rounded-md border border-outline-subtle bg-surface-subtle px-2 py-0.5 font-mono text-mono-sm font-bold text-on-surface-muted">Priority</span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold">Elena Rostova</span>
+                    <span>updated</span>
+                    <span class="inline-flex items-center rounded-md border border-outline-subtle bg-surface-subtle px-1.5 py-0.5 font-mono text-mono-sm"><span class="text-on-surface-subtle">HS-</span><span class="font-bold text-on-surface">1039</span></span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span data-design-text-token="mono-sm" class="inline-flex items-center gap-1.5 rounded-md border border-outline-subtle bg-surface-subtle px-2.5 py-1 font-mono text-mono-sm">
+                    <span class="text-on-surface-subtle line-through">LOW</span>
+                    <span class="text-on-surface-subtle">→</span>
+                    <span class="font-bold text-warning">MEDIUM</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle shrink-0">Today, 11:05 UTC</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="relative pl-11">
+              <span class="absolute left-0 top-2 h-8 w-8 rounded-full border border-outline-subtle bg-surface shadow-sm flex items-center justify-center">
+                <span class="material-symbols-outlined text-body-md text-success" aria-hidden="true">check_circle</span>
+              </span>
+              <div class="rounded-xl border border-outline-subtle bg-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:border-outline transition-colors">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="rounded-md border border-outline-subtle bg-surface-subtle px-2 py-0.5 font-mono text-mono-sm font-bold text-on-surface-muted">Status</span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold">Priya Nair</span>
+                    <span>changed</span>
+                    <span class="inline-flex items-center rounded-md border border-outline-subtle bg-surface-subtle px-1.5 py-0.5 font-mono text-mono-sm"><span class="text-on-surface-subtle">HS-</span><span class="font-bold text-on-surface">1033</span></span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span data-design-text-token="mono-sm" class="inline-flex items-center gap-1.5 rounded-md border border-outline-subtle bg-surface-subtle px-2.5 py-1 font-mono text-mono-sm">
+                    <span class="text-on-surface-subtle line-through">IN_PROGRESS</span>
+                    <span class="text-on-surface-subtle">→</span>
+                    <span class="font-bold text-success">RESOLVED</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle shrink-0">Yesterday, 17:48 UTC</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Add / Edit Agent Modal -->
+    <div id="agent-modal-backdrop" hidden class="fixed inset-0 z-40 bg-on-canvas/40 flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-labelledby="agent-modal-title">
+      <div class="w-full max-w-lg rounded-lg border border-outline-subtle bg-surface shadow-xl overflow-hidden flex flex-col">
+
+        <!-- Modal Header -->
+        <div class="px-6 py-4 border-b border-outline-subtle flex items-center justify-between gap-4">
+          <div class="flex flex-col gap-0.5">
+            <h2 id="agent-modal-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Add Agent</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">Creates an AGENT account scoped to Company A.</p>
+          </div>
+          <button id="close-agent-modal-btn" type="button" aria-label="Close modal" class="rounded-md p-1.5 text-on-surface-muted hover:bg-surface-muted hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Error Simulation Strip (for inspecting 403 / 409 / Validation states) -->
+        <div class="px-6 py-2.5 bg-surface-subtle border-b border-outline-subtle flex items-center justify-between gap-2">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle">Error Preview:</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-err-sim="none" class="err-sim-btn rounded-full bg-coral text-on-coral px-2.5 py-0.5 font-label text-label-sm">None</button>
+            <button type="button" data-err-sim="validation" class="err-sim-btn rounded-full bg-surface border border-outline-subtle text-on-surface-muted px-2.5 py-0.5 font-label text-label-sm">Validation</button>
+            <button type="button" data-err-sim="403" class="err-sim-btn rounded-full bg-surface border border-outline-subtle text-on-surface-muted px-2.5 py-0.5 font-label text-label-sm">403</button>
+            <button type="button" data-err-sim="409" class="err-sim-btn rounded-full bg-surface border border-outline-subtle text-on-surface-muted px-2.5 py-0.5 font-label text-label-sm">409</button>
+          </div>
+        </div>
+
+        <!-- Form Body -->
+        <form id="agent-form" class="px-6 py-5 flex flex-col gap-4" novalidate>
+
+          <!-- Inline API / Validation Error Banner -->
+          <div id="agent-form-error" hidden role="alert" class="rounded-md border border-error/30 bg-error-container px-4 py-3 flex items-start gap-2.5 text-on-error-container">
+            <span class="material-symbols-outlined text-body-lg text-error shrink-0" aria-hidden="true">error</span>
+            <div class="flex flex-col gap-0.5">
+              <span id="agent-form-error-title" data-design-text-token="label-sm" class="font-label text-label-sm">Validation Error</span>
+              <span id="agent-form-error-msg" data-design-text-token="body-sm" class="font-body text-body-sm">Please check the required fields below.</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="agent-name-input" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Full Name</label>
+            <input id="agent-name-input" type="text" placeholder="e.g. Jordan Patel" class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral/20">
+            <span id="agent-name-err" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-error">Full name is required.</span>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="agent-email-input" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Work Email</label>
+            <input id="agent-email-input" type="email" placeholder="jordan.patel@companya.io" class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral/20">
+            <span id="agent-email-err" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-error">Enter a valid Company A email address.</span>
+          </div>
+
+          <div id="temp-password-group" class="flex flex-col gap-1.5">
+            <label for="agent-password-input" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Temporary Password</label>
+            <input id="agent-password-input" type="password" placeholder="Minimum 12 characters" class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral/20">
+            <span id="agent-password-err" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-error">Temporary password must be at least 12 characters.</span>
+          </div>
+
+          <div class="flex items-center justify-between rounded-md border border-outline-subtle bg-surface-subtle px-4 py-3">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Active Account</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">Allow agent to sign in and receive ticket assignments</span>
+            </div>
+            <button id="agent-active-toggle" type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-coral transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-coral focus:ring-offset-2">
+              <span id="agent-active-knob" class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-surface shadow transition duration-state-change"></span>
+            </button>
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-3 border-t border-outline-subtle">
+            <button id="cancel-agent-modal-btn" type="button" class="rounded-md border border-outline bg-surface text-on-surface px-4 py-2 font-label text-label-lg hover:bg-surface-muted transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Cancel</span>
+            </button>
+            <button id="save-agent-btn" type="submit" class="rounded-md bg-coral text-on-coral px-5 py-2 font-label text-label-lg hover:bg-coral-hover transition-colors duration-state-change">
+              <span id="save-agent-btn-label" data-design-text-token="label-lg">Create Agent</span>
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+    <!-- Confirmation Modal before Deactivating an Agent -->
+    <div id="confirm-modal-backdrop" hidden class="fixed inset-0 z-50 bg-on-canvas/40 flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <div class="w-full max-w-md rounded-lg border border-outline-subtle bg-surface shadow-xl p-6 flex flex-col gap-4">
+        <div class="flex items-start gap-3">
+          <div class="h-10 w-10 rounded-full bg-error-container text-error flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_off</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 id="confirm-modal-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Deactivate Elena Rostova?</h2>
+            <p id="confirm-modal-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+              This agent will immediately lose access to Company A&#39;s support queue. Their 6 assigned open tickets will remain in Company A for reassignment.
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-3 border-t border-outline-subtle">
+          <button id="cancel-confirm-btn" type="button" class="rounded-md border border-outline bg-surface text-on-surface px-4 py-2 font-label text-label-lg hover:bg-surface-muted transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Keep Active</span>
+          </button>
+          <button id="confirm-deactivate-btn" type="button" class="rounded-md bg-error text-on-error px-4 py-2 font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-lg">Deactivate Agent</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const agents = [
+        { id: 'ag-1', name: 'Elena Rostova', initials: 'ER', email: 'elena.rostova@companya.io', role: 'AGENT', active: true, openTickets: 6 },
+        { id: 'ag-2', name: 'Priya Nair', initials: 'PN', email: 'priya.nair@companya.io', role: 'AGENT', active: true, openTickets: 4 },
+        { id: 'ag-3', name: 'Tomasz Kowalski', initials: 'TK', email: 'tomasz.k@companya.io', role: 'AGENT', active: true, openTickets: 2 },
+        { id: 'ag-4', name: 'Devon Brooks', initials: 'DB', email: 'devon.brooks@companya.io', role: 'AGENT', active: false, openTickets: 0 }
+      ];
+
+      const tbody = document.getElementById('agents-tbody');
+      const tableWrap = document.getElementById('agents-table-wrap');
+      const skeletonWrap = document.getElementById('agents-skeleton-wrap');
+      const emptyWrap = document.getElementById('agents-empty-wrap');
+
+      const agentModal = document.getElementById('agent-modal-backdrop');
+      const agentModalTitle = document.getElementById('agent-modal-title');
+      const saveAgentLabel = document.getElementById('save-agent-btn-label');
+      const tempPassGroup = document.getElementById('temp-password-group');
+      const nameInput = document.getElementById('agent-name-input');
+      const emailInput = document.getElementById('agent-email-input');
+      const passInput = document.getElementById('agent-password-input');
+      const activeToggle = document.getElementById('agent-active-toggle');
+      const activeKnob = document.getElementById('agent-active-knob');
+
+      const formError = document.getElementById('agent-form-error');
+      const formErrorTitle = document.getElementById('agent-form-error-title');
+      const formErrorMsg = document.getElementById('agent-form-error-msg');
+      const nameErr = document.getElementById('agent-name-err');
+      const emailErr = document.getElementById('agent-email-err');
+      const passErr = document.getElementById('agent-password-err');
+
+      const confirmModal = document.getElementById('confirm-modal-backdrop');
+      const confirmTitle = document.getElementById('confirm-modal-title');
+      const confirmDesc = document.getElementById('confirm-modal-desc');
+
+      let editingAgentId = null;
+      let pendingDeactivateId = null;
+      let formActiveState = true;
+      let rosterFilter = 'all';
+      let searchQuery = '';
+
+      const searchInput = document.getElementById('agent-search-input');
+      const countAllEl = document.getElementById('count-all');
+      const countActiveEl = document.getElementById('count-active');
+      const countInactiveEl = document.getElementById('count-inactive');
+      const totalLoadEl = document.getElementById('total-open-load');
+
+      function renderAgents() {
+        const activeCount = agents.filter(a => a.active).length;
+        const inactiveCount = agents.length - activeCount;
+        const totalOpen = agents.reduce((sum, a) => sum + a.openTickets, 0);
+        if (countAllEl) countAllEl.textContent = agents.length;
+        if (countActiveEl) countActiveEl.textContent = activeCount;
+        if (countInactiveEl) countInactiveEl.textContent = inactiveCount;
+        if (totalLoadEl) totalLoadEl.textContent = `${totalOpen} open ticket${totalOpen === 1 ? '' : 's'} assigned`;
+
+        const filtered = agents.filter(agent => {
+          const matchesFilter = rosterFilter === 'all' || (rosterFilter === 'active' ? agent.active : !agent.active);
+          const q = searchQuery.trim().toLowerCase();
+          const matchesQuery = !q || agent.name.toLowerCase().includes(q) || agent.email.toLowerCase().includes(q);
+          return matchesFilter && matchesQuery;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="px-5 py-10 text-center font-body text-body-md text-on-surface-subtle">
+                No agents match the current filter.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((agent, idx) => {
+          const avatarBg = !agent.active
+            ? 'bg-surface-muted text-on-surface-subtle border border-outline-subtle'
+            : (idx === 0 ? 'bg-coral text-on-coral shadow-sm' : 'bg-on-surface text-surface shadow-sm');
+
+          const presenceDot = agent.active
+            ? '<span class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-success ring-2 ring-surface" title="Online"></span>'
+            : '<span class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-on-surface-subtle ring-2 ring-surface" title="Inactive"></span>';
+
+          const statusBadge = agent.active
+            ? '<span class="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success-container/50 text-on-success-container px-2.5 py-0.5 font-label text-label-sm font-bold"><span class="h-1.5 w-1.5 rounded-full bg-success"></span>Active</span>'
+            : '<span class="inline-flex items-center gap-1.5 rounded-full border border-outline-subtle bg-surface-muted text-on-surface-subtle px-2.5 py-0.5 font-label text-label-sm font-bold"><span class="h-1.5 w-1.5 rounded-full bg-on-surface-subtle"></span>Inactive</span>';
+
+          const pct = Math.min(100, Math.round((agent.openTickets / 10) * 100));
+          const barColor = agent.openTickets >= 6 ? 'bg-coral' : (agent.openTickets >= 3 ? 'bg-warning' : 'bg-success');
+
+          const toggleBtn = agent.active
+            ? `<button type="button" data-action="deactivate" data-id="${agent.id}" class="inline-flex items-center gap-1 rounded-md border border-error/25 bg-surface text-error px-2.5 py-1.5 font-label text-label-sm font-bold hover:bg-error-container/60 transition-colors duration-state-change"><span class="material-symbols-outlined text-body-md" aria-hidden="true">person_off</span><span>Deactivate</span></button>`
+            : `<button type="button" data-action="activate" data-id="${agent.id}" class="inline-flex items-center gap-1 rounded-md border border-success/30 bg-surface text-success px-2.5 py-1.5 font-label text-label-sm font-bold hover:bg-success-container/60 transition-colors duration-state-change"><span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span><span>Activate</span></button>`;
+
+          return `
+            <tr class="group hover:bg-surface-subtle/80 transition-colors duration-state-change">
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-3">
+                  <div class="relative h-9 w-9 rounded-full ${avatarBg} flex items-center justify-center font-mono text-mono-sm font-bold shrink-0">
+                    ${agent.initials}
+                    ${presenceDot}
+                  </div>
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-title text-title-md font-bold text-on-surface">${agent.name}</span>
+                    <span class="font-mono text-mono-sm text-on-surface-subtle">Company A · Support</span>
+                  </div>
+                </div>
+              </td>
+              <td class="px-5 py-3.5">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">${agent.email}</span>
+              </td>
+              <td class="px-5 py-3.5">
+                <span class="inline-flex items-center gap-1 rounded-md border border-outline-subtle bg-surface-subtle text-on-surface-muted px-2.5 py-0.5 font-mono text-mono-sm font-bold">
+                  <span class="material-symbols-outlined text-body-sm text-on-surface-subtle" aria-hidden="true">shield_person</span>
+                  ${agent.role}
+                </span>
+              </td>
+              <td class="px-5 py-3.5">${statusBadge}</td>
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-2.5">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-on-surface tabular-nums w-14">${agent.openTickets} open</span>
+                  <div class="w-16 h-1.5 rounded-full bg-surface-muted overflow-hidden" aria-hidden="true">
+                    <div class="h-full rounded-full ${barColor}" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-5 py-3.5 text-right">
+                <div class="inline-flex items-center justify-end gap-2">
+                  <button type="button" data-action="edit" data-id="${agent.id}" class="inline-flex items-center gap-1 rounded-md border border-outline bg-surface text-on-surface px-2.5 py-1.5 font-label text-label-sm font-bold hover:bg-surface-muted transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-body-md text-on-surface-muted" aria-hidden="true">edit</span>
+                    <span>Edit</span>
+                  </button>
+                  ${toggleBtn}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function setToggleVisual(isActive) {
+        formActiveState = isActive;
+        activeToggle.setAttribute('aria-checked', String(isActive));
+        activeToggle.classList.toggle('bg-coral', isActive);
+        activeToggle.classList.toggle('bg-outline', !isActive);
+        activeKnob.classList.toggle('translate-x-5', isActive);
+        activeKnob.classList.toggle('translate-x-0', !isActive);
+      }
+
+      function setErrorSim(mode) {
+        document.querySelectorAll('.err-sim-btn').forEach(btn => {
+          const active = btn.dataset.errSim === mode;
+          btn.classList.toggle('bg-coral', active);
+          btn.classList.toggle('text-on-coral', active);
+          btn.classList.toggle('bg-surface', !active);
+          btn.classList.toggle('text-on-surface-muted', !active);
+        });
+
+        nameErr.hidden = true;
+        emailErr.hidden = true;
+        passErr.hidden = true;
+        formError.hidden = true;
+
+        if (mode === 'validation') {
+          formError.hidden = false;
+          formErrorTitle.textContent = 'Validation Error';
+          formErrorMsg.textContent = 'Please fix the highlighted fields before saving.';
+          nameErr.hidden = false;
+          emailErr.hidden = false;
+          if (!editingAgentId) passErr.hidden = false;
+        } else if (mode === '403') {
+          formError.hidden = false;
+          formErrorTitle.textContent = '403 Forbidden — Cross-Company or Role Restriction';
+          formErrorMsg.textContent = 'Only active Company A Admins can create or modify agents within Company A.';
+        } else if (mode === '409') {
+          formError.hidden = false;
+          formErrorTitle.textContent = '409 Conflict — Duplicate Agent Email';
+          formErrorMsg.textContent = 'An agent with this email address already exists in Company A.';
+          emailErr.textContent = 'Email is already registered in Company A.';
+          emailErr.hidden = false;
+        }
+      }
+
+      function openAddModal() {
+        editingAgentId = null;
+        agentModalTitle.textContent = 'Add Agent';
+        saveAgentLabel.textContent = 'Create Agent';
+        tempPassGroup.hidden = false;
+        nameInput.value = '';
+        emailInput.value = '';
+        passInput.value = '';
+        setToggleVisual(true);
+        setErrorSim('none');
+        agentModal.hidden = false;
+      }
+
+      function openEditModal(agent) {
+        editingAgentId = agent.id;
+        agentModalTitle.textContent = 'Edit Agent';
+        saveAgentLabel.textContent = 'Save Changes';
+        tempPassGroup.hidden = true;
+        nameInput.value = agent.name;
+        emailInput.value = agent.email;
+        setToggleVisual(agent.active);
+        setErrorSim('none');
+        agentModal.hidden = false;
+      }
+
+      function openConfirmModal(agent) {
+        pendingDeactivateId = agent.id;
+        confirmTitle.textContent = `Deactivate ${agent.name}?`;
+        confirmDesc.textContent = `This agent will immediately lose access to Company A's support queue. Their ${agent.openTickets} assigned open tickets will remain in Company A for reassignment.`;
+        confirmModal.hidden = false;
+      }
+
+      function setViewState(state) {
+        document.querySelectorAll('.state-tab').forEach(btn => {
+          const active = btn.dataset.stateBtn === state;
+          btn.classList.toggle('bg-coral', active);
+          btn.classList.toggle('text-on-coral', active);
+          btn.classList.toggle('text-on-surface-muted', !active);
+        });
+
+        agentModal.hidden = true;
+        confirmModal.hidden = true;
+
+        tableWrap.hidden = state === 'skeleton' || state === 'empty';
+        skeletonWrap.hidden = state !== 'skeleton';
+        emptyWrap.hidden = state !== 'empty';
+
+        if (state === 'modal-add') openAddModal();
+        if (state === 'modal-confirm') openConfirmModal(agents[0]);
+      }
+
+      tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const agent = agents.find(a => a.id === btn.dataset.id);
+        if (!agent) return;
+        if (btn.dataset.action === 'edit') openEditModal(agent);
+        if (btn.dataset.action === 'deactivate') openConfirmModal(agent);
+        if (btn.dataset.action === 'activate') {
+          agent.active = true;
+          renderAgents();
+        }
+      });
+
+      document.getElementById('open-add-agent-btn').addEventListener('click', openAddModal);
+      document.getElementById('empty-add-agent-btn').addEventListener('click', () => {
+        setViewState('live');
+        openAddModal();
+      });
+      document.getElementById('close-agent-modal-btn').addEventListener('click', () => { agentModal.hidden = true; });
+      document.getElementById('cancel-agent-modal-btn').addEventListener('click', () => { agentModal.hidden = true; });
+      activeToggle.addEventListener('click', () => setToggleVisual(!formActiveState));
+
+      document.querySelectorAll('.err-sim-btn').forEach(btn => {
+        btn.addEventListener('click', () => setErrorSim(btn.dataset.errSim));
+      });
+
+      document.getElementById('agent-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const pass = passInput.value;
+        if (!name || !email.includes('@') || (!editingAgentId && pass.length < 12)) {
+          setErrorSim('validation');
+          return;
+        }
+        if (editingAgentId) {
+          const ag = agents.find(a => a.id === editingAgentId);
+          if (ag) {
+            ag.name = name;
+            ag.email = email;
+            ag.active = formActiveState;
+          }
+        } else {
+          const initials = name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+          agents.unshift({ id: 'ag-' + Date.now(), name, initials, email, role: 'AGENT', active: formActiveState, openTickets: 0 });
+        }
+        renderAgents();
+        agentModal.hidden = true;
+      });
+
+      document.getElementById('cancel-confirm-btn').addEventListener('click', () => { confirmModal.hidden = true; });
+      document.getElementById('confirm-deactivate-btn').addEventListener('click', () => {
+        const ag = agents.find(a => a.id === pendingDeactivateId);
+        if (ag) ag.active = false;
+        renderAgents();
+        confirmModal.hidden = true;
+      });
+
+      const actToggle = document.getElementById('activity-toggle-btn');
+      const actBody = document.getElementById('activity-log-body');
+      const actLabel = document.getElementById('activity-toggle-label');
+      const actIcon = document.getElementById('activity-toggle-icon');
+      actToggle.addEventListener('click', () => {
+        const expanded = actToggle.getAttribute('aria-expanded') === 'true';
+        actToggle.setAttribute('aria-expanded', String(!expanded));
+        actBody.hidden = expanded;
+        actLabel.textContent = expanded ? 'Show' : 'Hide';
+        actIcon.textContent = expanded ? 'expand_more' : 'expand_less';
+      });
+
+      document.querySelectorAll('.roster-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rosterFilter = btn.dataset.rosterFilter;
+          document.querySelectorAll('.roster-filter-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-on-surface', active);
+            b.classList.toggle('text-surface', active);
+            b.classList.toggle('text-on-surface-muted', !active);
+          });
+          renderAgents();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          searchQuery = searchInput.value;
+          renderAgents();
+        });
+      }
+
+      document.querySelectorAll('.state-tab').forEach(btn => {
+        btn.addEventListener('click', () => setViewState(btn.dataset.stateBtn));
+      });
+
+      renderAgents();
+    })();
+  </script>
+
+
+</body></html>

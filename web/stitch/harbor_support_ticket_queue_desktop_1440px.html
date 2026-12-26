@@ -1,0 +1,886 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harbor Support — Ticket Queue</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral': '#D43A2C',
+        'on-coral': '#FFFFFF',
+        'coral-hover': '#B82E22',
+        'coral-container': '#FFDAD5',
+        'on-coral-container': '#690001',
+        'coral-subtle': '#FFEDEA',
+        'canvas': '#F7F5F8',
+        'on-canvas': '#0B1221',
+        'surface': '#FFFFFF',
+        'on-surface': '#0B1221',
+        'surface-muted': '#F2F4F8',
+        'on-surface-muted': '#334155',
+        'surface-subtle': '#FAFBFC',
+        'on-surface-subtle': '#526075',
+        'outline': '#CBD5E1',
+        'outline-subtle': '#E2E8F0',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#451A03',
+        'success': '#146C43',
+        'on-success': '#FFFFFF',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#0A3622',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"PT Serif"', 'sans-serif'],
+        'headline': ['"PT Serif"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"PT Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=PT+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .table-card-shadow {
+      box-shadow: 0 1px 2px rgba(11, 18, 33, 0.04), 0 8px 24px -6px rgba(11, 18, 33, 0.06);
+    }
+    .queue-row {
+      transition: background-color 160ms ease-out, box-shadow 160ms ease-out;
+    }
+    .queue-row:hover {
+      background-color: #FAFBFC;
+      box-shadow: inset 3px 0 0 #D43A2C;
+    }
+    .btn-world-class {
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 14px -2px rgba(212, 58, 44, 0.35);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease-out;
+    }
+    .btn-world-class::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.24) 50%, transparent 75%);
+      transform: translateX(-120%);
+      transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .btn-world-class:hover {
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 10px 20px -4px rgba(212, 58, 44, 0.42);
+    }
+    .btn-world-class:hover::after {
+      transform: translateX(120%);
+    }
+    .btn-world-class:active {
+      transform: translateY(0) scale(0.99);
+    }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Subtle Preview State Strip (for inspecting Live, Reconnecting, Skeleton, Empty states) -->
+    <div class="w-full border-b border-outline-subtle bg-surface-muted/70 px-6 py-2">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle uppercase">Queue State</span>
+          <div class="inline-flex items-center rounded-full border border-outline-subtle bg-surface p-0.5 gap-1" role="tablist" aria-label="Queue state preview">
+            <button type="button" data-state-btn="live" class="state-tab rounded-full bg-coral text-on-coral px-3 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">Live</span>
+            </button>
+            <button type="button" data-state-btn="reconnecting" class="state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">Reconnecting</span>
+            </button>
+            <button type="button" data-state-btn="skeleton" class="state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">Skeleton</span>
+            </button>
+            <button type="button" data-state-btn="empty" class="state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">Empty Filter</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle uppercase">Role</span>
+          <div class="inline-flex items-center rounded-full border border-outline-subtle bg-surface p-0.5 gap-1" role="tablist" aria-label="Role preview">
+            <button type="button" data-role-btn="ADMIN" class="role-tab rounded-full bg-coral text-on-coral px-3 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">ADMIN</span>
+            </button>
+            <button type="button" data-role-btn="AGENT" class="role-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+              <span data-design-text-token="label-sm">AGENT</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Application Shell -->
+    <header class="w-full border-b border-outline-subtle bg-surface px-6 py-3">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-6">
+
+        <!-- Left: Brand Mark + Company Badge + Role Pill + Navigation Tabs -->
+        <div class="flex items-center gap-5">
+          <div class="flex items-center gap-2.5">
+            <svg class="h-8 w-8 shrink-0 text-on-surface" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M6 12C6 9.79086 7.79086 8 10 8H11.5V18.5C11.5 22.0899 14.4101 25 18 25C21.5899 25 24.5 22.0899 24.5 18.5V8H26C28.2091 8 30 9.79086 30 12V18.5C30 25.1274 24.6274 30.5 18 30.5C11.3726 30.5 6 25.1274 6 18.5V12Z" fill="currentColor"></path>
+              <circle class="text-coral" cx="18" cy="8.5" r="3" fill="currentColor"></circle>
+              <rect class="text-coral" x="15.5" y="13.5" width="5" height="8" rx="2.5" fill="currentColor"></rect>
+            </svg>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface font-bold tracking-tight">Harbor Support</span>
+          </div>
+
+          <div class="h-5 w-px bg-outline-subtle" aria-hidden="true"></div>
+
+          <!-- Active Company Badge & Role Pill -->
+          <div class="flex items-center gap-2">
+            <span data-component-id="badge-company" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1.5 rounded-full border border-outline-subtle bg-surface-muted text-on-surface-muted px-3 py-1 font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-md text-coral" aria-hidden="true">domain</span>
+              <span data-design-text-token="label-sm">Company A</span>
+            </span>
+
+            <span id="header-role-pill" data-component-id="badge-role" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full border border-outline-subtle bg-coral-subtle text-on-coral-container px-2.5 py-0.5 font-label text-label-sm">
+              <span id="header-role-text" data-design-text-token="label-sm">ADMIN</span>
+            </span>
+          </div>
+
+          <div class="h-5 w-px bg-outline-subtle" aria-hidden="true"></div>
+
+          <!-- Navigation Tabs -->
+          <nav aria-label="Workspace navigation" class="flex items-center gap-1">
+            <a href="#queue" aria-current="page" class="inline-flex items-center gap-1.5 rounded-md bg-coral-subtle text-on-coral-container px-3.5 py-2 font-label text-label-lg">
+              <span class="material-symbols-outlined text-body-lg text-coral" aria-hidden="true">inbox</span>
+              <span data-design-text-token="label-lg">Queue</span>
+            </a>
+            <a id="nav-agents-tab" href="#agents" class="inline-flex items-center gap-1.5 rounded-md text-on-surface-muted hover:bg-surface-muted hover:text-on-surface px-3.5 py-2 font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg">Agents</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Right: Live Socket Status Dot + Logout Button -->
+        <div class="flex items-center gap-3">
+          <button id="socket-status-pill" type="button" title="Click to toggle socket connection preview" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-2 rounded-full bg-success-container text-on-success-container px-3 py-1 font-label text-label-sm transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+            <span id="socket-dot" class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span id="socket-label" data-design-text-token="label-sm">Live socket</span>
+          </button>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 rounded-md border border-outline bg-surface text-on-surface px-4 py-2 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+            <span class="material-symbols-outlined text-body-lg text-on-surface-muted" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Log out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Optional Reconnecting Banner -->
+    <div id="reconnecting-banner" hidden class="w-full border-b border-warning/30 bg-warning-container px-6 py-2.5">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 text-on-warning-container">
+          <span class="material-symbols-outlined text-title-md text-warning shrink-0" aria-hidden="true">sync_problem</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Reconnecting — showing cached queue</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Real-time updates will resume automatically when the socket reconnects.</span>
+        </div>
+        <button id="banner-retry-btn" type="button" class="rounded-md border border-warning/40 bg-surface/70 px-3 py-1 font-label text-label-sm text-on-warning-container hover:bg-surface">
+          <span data-design-text-token="label-sm">Reconnect now</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Operational Content -->
+    <main class="flex-1 px-6 py-6">
+      <div class="max-w-7xl mx-auto flex flex-col gap-5">
+
+        <!-- Page Title Row -->
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex flex-col gap-0.5">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+              Support Ticket Queue
+            </h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">
+              Scoped strictly to Company A · Sorted by SLA urgency and recent activity
+            </p>
+          </div>
+        </div>
+
+        <!-- Main Toolbar: Search, Compact Filter Dropdowns, Sort, Refresh & + New Ticket -->
+        <section aria-label="Queue filters and actions" class="rounded-xl border border-outline-subtle bg-surface table-card-shadow p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <!-- Search Input (q) -->
+            <div class="relative min-w-64 flex-1 max-w-sm">
+              <span class="material-symbols-outlined text-body-lg text-on-surface-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-q" type="search" placeholder="Search ID or subject (q)..." aria-label="Search tickets" class="w-full rounded border border-outline bg-surface-subtle pl-9 pr-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:bg-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container transition-colors duration-state-change">
+            </div>
+
+            <!-- Status Filter -->
+            <select id="filter-status" aria-label="Filter by status" class="rounded border border-outline bg-surface pl-3 py-2 font-body text-body-sm text-on-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container pr-8">
+              <option value="ALL">Status: All</option>
+              <option value="OPEN">OPEN</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="RESOLVED">RESOLVED</option>
+              <option value="CLOSED">CLOSED</option>
+            </select>
+
+            <!-- Priority Filter -->
+            <select id="filter-priority" aria-label="Filter by priority" class="rounded border border-outline bg-surface pl-3 py-2 font-body text-body-sm text-on-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container pr-8">
+              <option value="ALL">Priority: All</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="LOW">LOW</option>
+            </select>
+
+            <!-- Assignee Filter -->
+            <select id="filter-assignee" aria-label="Filter by assignee" class="rounded border border-outline bg-surface pl-3 py-2 font-body text-body-sm text-on-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container pr-8">
+              <option value="ALL">Assignee: All</option>
+              <option value="Unassigned">Unassigned</option>
+              <option value="Elena Rostova">Elena Rostova</option>
+              <option value="Marcus Vance">Marcus Vance</option>
+              <option value="Priya Nair">Priya Nair</option>
+            </select>
+
+            <!-- Sort Selector -->
+            <select id="sort-select" aria-label="Sort tickets" class="rounded border border-outline bg-surface pl-3 py-2 font-body text-body-sm text-on-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container pr-8">
+              <option value="updated_desc">Sort: Updated (Newest)</option>
+              <option value="sla_asc">Sort: SLA Due (Soonest)</option>
+              <option value="priority_desc">Sort: Priority (Highest)</option>
+            </select>
+          </div>
+
+          <!-- Right Actions: Refresh + Primary + New Ticket -->
+          <div class="flex items-center gap-2.5">
+            <button id="refresh-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" aria-label="Refresh ticket queue" class="inline-flex items-center justify-center gap-1.5 rounded-md border border-outline bg-surface text-on-surface px-4 py-2.5 font-label text-label-lg transition-colors duration-state-change hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+              <span class="material-symbols-outlined text-body-lg text-on-surface-muted" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-lg">Refresh</span>
+            </button>
+
+            <button id="new-ticket-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="group btn-world-class inline-flex items-center justify-center gap-2 rounded-md border border-coral-hover bg-coral text-on-coral px-5 py-2.5 font-label text-label-lg hover:bg-coral-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-body-lg transition-transform duration-state-change group-hover:rotate-90" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">New Ticket</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Data Table Container -->
+        <section aria-label="Ticket queue table" class="rounded-xl border border-outline-subtle bg-surface table-card-shadow overflow-hidden">
+          <!-- Table Summary Strip -->
+          <div class="border-b border-outline-subtle bg-surface px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Active Queue</span>
+              <div class="h-3.5 w-px bg-outline-subtle" aria-hidden="true"></div>
+              <span id="summary-total-pill" class="font-mono text-mono-sm font-bold text-on-surface tabular-nums">
+                8 tickets
+              </span>
+              <span class="text-outline" aria-hidden="true">·</span>
+              <span id="summary-breached-pill" class="inline-flex items-center gap-1.5 font-label text-label-sm text-error font-bold tabular-nums">
+                <span class="h-1.5 w-1.5 rounded-full bg-error" aria-hidden="true"></span>
+                1 SLA breached
+              </span>
+              <span class="text-outline" aria-hidden="true">·</span>
+              <span id="summary-due-pill" class="inline-flex items-center gap-1.5 font-label text-label-sm text-warning font-bold tabular-nums">
+                <span class="h-1.5 w-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                3 due soon
+              </span>
+              <span class="text-outline" aria-hidden="true">·</span>
+              <span id="summary-unassigned-pill" class="font-label text-label-sm text-on-surface-subtle tabular-nums">
+                2 unassigned
+              </span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">
+              Click any row to open ticket detail
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-subtle bg-surface-subtle">
+                  <th scope="col" class="py-3.5 px-5 font-mono text-mono-sm uppercase tracking-wider text-on-surface-subtle">Ticket ID</th>
+                  <th scope="col" class="py-3.5 px-4 font-mono text-mono-sm uppercase tracking-wider text-on-surface-subtle">Subject</th>
+                  <th scope="col" class="py-3.5 px-4 font-mono text-mono-sm uppercase tracking-wider text-on-surface-subtle">Priority</th>
+                  <th scope="col" class="py-3.5 px-4 font-mono text-mono-sm uppercase tracking-wider text-on-surface-subtle">Status</th>
+                  <th scope="col" class="py-3.5 px-4 font-mono text-mono-sm uppercase tracking-wider text-on-surface-subtle">Assignee</th>
+                  <th scope="col" class="py-3.5 px-4 font-mono text-mono-sm uppercase tracking-wider text-on-surface-subtle">SLA Due</th>
+                  <th scope="col" class="py-3.5 px-5 font-mono text-mono-sm uppercase tracking-wider text-on-surface-subtle text-right">Updated</th>
+                </tr>
+              </thead>
+
+              <!-- Populated Rows -->
+              <tbody id="ticket-table-body" class="divide-y divide-outline-subtle bg-surface">
+                <!-- Populated by JS -->
+              </tbody>
+
+              <!-- Skeleton Loading Rows -->
+              <tbody id="ticket-skeleton-body" hidden class="divide-y divide-outline-subtle bg-surface" aria-label="Loading tickets">
+                <tr>
+                  <td class="py-4 px-5"><div class="h-6 w-20 rounded bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="flex flex-col gap-1.5"><div class="h-4 w-64 rounded bg-surface-muted animate-pulse"></div><div class="h-3 w-36 rounded bg-surface-muted animate-pulse"></div></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-16 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-24 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="flex items-center gap-2"><div class="h-6 w-6 rounded-full bg-surface-muted animate-pulse"></div><div class="h-4 w-24 rounded bg-surface-muted animate-pulse"></div></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-28 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-5 text-right"><div class="h-4 w-14 rounded bg-surface-muted animate-pulse ml-auto"></div></td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-5"><div class="h-6 w-20 rounded bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="flex flex-col gap-1.5"><div class="h-4 w-72 rounded bg-surface-muted animate-pulse"></div><div class="h-3 w-32 rounded bg-surface-muted animate-pulse"></div></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-16 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-20 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="flex items-center gap-2"><div class="h-6 w-6 rounded-full bg-surface-muted animate-pulse"></div><div class="h-4 w-24 rounded bg-surface-muted animate-pulse"></div></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-24 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-5 text-right"><div class="h-4 w-14 rounded bg-surface-muted animate-pulse ml-auto"></div></td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-5"><div class="h-6 w-20 rounded bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="flex flex-col gap-1.5"><div class="h-4 w-56 rounded bg-surface-muted animate-pulse"></div><div class="h-3 w-40 rounded bg-surface-muted animate-pulse"></div></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-16 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-24 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="flex items-center gap-2"><div class="h-6 w-6 rounded-full bg-surface-muted animate-pulse"></div><div class="h-4 w-20 rounded bg-surface-muted animate-pulse"></div></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-28 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-5 text-right"><div class="h-4 w-14 rounded bg-surface-muted animate-pulse ml-auto"></div></td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-5"><div class="h-6 w-20 rounded bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="flex flex-col gap-1.5"><div class="h-4 w-60 rounded bg-surface-muted animate-pulse"></div><div class="h-3 w-36 rounded bg-surface-muted animate-pulse"></div></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-16 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-20 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-4"><div class="flex items-center gap-2"><div class="h-6 w-6 rounded-full bg-surface-muted animate-pulse"></div><div class="h-4 w-24 rounded bg-surface-muted animate-pulse"></div></div></td>
+                  <td class="py-4 px-4"><div class="h-6 w-24 rounded-full bg-surface-muted animate-pulse"></div></td>
+                  <td class="py-4 px-5 text-right"><div class="h-4 w-14 rounded bg-surface-muted animate-pulse ml-auto"></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty-Filter State -->
+          <div id="empty-filter-state" hidden class="px-6 py-16 text-center flex flex-col items-center gap-3 bg-surface">
+            <div class="h-12 w-12 rounded-full bg-coral-subtle text-coral flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">filter_list_off</span>
+            </div>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">
+              No tickets match your current filters
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-subtle max-w-md">
+              Try clearing your search query or adjusting the Status, Priority, or Assignee filters for Company A.
+            </p>
+            <button id="reset-filters-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="mt-1 inline-flex items-center justify-center gap-2 rounded-md border border-outline bg-surface text-on-surface px-5 py-2.5 font-label text-label-lg hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+              <span data-design-text-token="label-lg">Reset filters</span>
+            </button>
+          </div>
+
+          <!-- Bottom Bar: Server-Side Pagination Controls -->
+          <div class="border-t border-outline-subtle bg-surface-subtle px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span id="pagination-summary" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">
+                Showing 1–8 of 42 Company A tickets
+              </span>
+              <div class="h-4 w-px bg-outline-subtle" aria-hidden="true"></div>
+              <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted">
+                <span data-design-text-token="body-sm">Page size</span>
+                <select id="page-size-select" class="rounded border border-outline bg-surface pl-3 py-1 font-body text-body-sm text-on-surface tabular-nums focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container pr-8">
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="flex items-center gap-1.5" role="navigation" aria-label="Pagination">
+              <button id="prev-page-btn" type="button" disabled class="inline-flex items-center gap-1 rounded-md border border-outline bg-surface px-3 py-1.5 font-label text-label-sm text-on-surface-muted disabled:opacity-40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_left</span>
+                <span data-design-text-token="label-sm">Prev</span>
+              </button>
+              <button type="button" aria-current="page" class="rounded-md bg-coral text-on-coral px-3 py-1.5 font-label text-label-sm tabular-nums shadow-sm">
+                <span data-design-text-token="label-sm">1</span>
+              </button>
+              <button type="button" class="rounded-md border border-outline bg-surface text-on-surface hover:bg-surface-muted px-3 py-1.5 font-label text-label-sm tabular-nums transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">2</span>
+              </button>
+              <button type="button" class="rounded-md border border-outline bg-surface text-on-surface hover:bg-surface-muted px-3 py-1.5 font-label text-label-sm tabular-nums transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">3</span>
+              </button>
+              <button id="next-page-btn" type="button" class="inline-flex items-center gap-1 rounded-md border border-outline bg-surface px-3 py-1.5 font-label text-label-sm text-on-surface hover:bg-surface-muted transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Next</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Ticket Detail Slide-Over Preview (on row click) -->
+  <div id="ticket-detail-drawer" hidden class="fixed inset-0 z-40 flex justify-end bg-on-surface/20">
+    <div class="w-full max-w-md bg-surface border-l border-outline-subtle h-full p-6 flex flex-col justify-between gap-6">
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3 border-b border-outline-subtle pb-4">
+          <div class="flex items-center gap-2">
+            <span id="drawer-ticket-id" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-coral-container font-bold">HS-1042</span>
+            <span id="drawer-status-pill" data-design-text-token="label-sm" class="rounded-full bg-coral-subtle text-on-coral-container px-2.5 py-0.5 font-label text-label-sm">OPEN</span>
+          </div>
+          <button id="close-drawer-btn" type="button" aria-label="Close ticket detail" class="rounded-md p-1.5 text-on-surface-subtle hover:bg-surface-muted">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <h2 id="drawer-subject" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">
+          Ticket Subject
+        </h2>
+        <div class="grid grid-cols-2 gap-3 rounded-md border border-outline-subtle bg-surface-muted/50 p-3.5">
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-subtle">Assignee</span>
+            <span id="drawer-assignee" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Elena Rostova</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-subtle">SLA Target (UTC)</span>
+            <span id="drawer-sla" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">2026-12-25 18:00 UTC</span>
+          </div>
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+          Scoped to Company A workspace. Opening this detail view confirms row-click navigation into the conversation thread.
+        </p>
+      </div>
+      <button id="drawer-done-btn" type="button" class="w-full rounded-md bg-coral text-on-coral px-5 py-2.5 font-label text-label-lg hover:bg-coral-hover">
+        <span data-design-text-token="label-lg">Close detail preview</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var TICKETS = [
+        { id: 'HS-1042', subject: 'SSO SAML assertion failing for EU warehouse team', priority: 'HIGH', status: 'OPEN', assignee: 'Elena Rostova', slaState: 'Breached', remainingSec: -1452, slaUtc: '2026-12-25 14:00 UTC', updated: '6m ago', slaOrder: 1, priorityOrder: 3, updatedOrder: 1 },
+        { id: 'HS-1041', subject: 'Webhook signature verification mismatch on invoice.paid', priority: 'HIGH', status: 'IN_PROGRESS', assignee: 'Marcus Vance', slaState: 'Due soon', remainingSec: 12, slaUtc: '2026-12-25 14:50 UTC', updated: '14m ago', slaOrder: 2, priorityOrder: 3, updatedOrder: 2 },
+        { id: 'HS-1039', subject: 'Exported CSV missing timezone offset on audit logs', priority: 'MEDIUM', status: 'OPEN', assignee: 'Unassigned', slaState: 'Due soon', remainingSec: 2700, slaUtc: '2026-12-25 15:15 UTC', updated: '28m ago', slaOrder: 3, priorityOrder: 2, updatedOrder: 3 },
+        { id: 'HS-1038', subject: 'Add secondary billing contact to Company A workspace', priority: 'LOW', status: 'OPEN', assignee: 'Priya Nair', slaState: 'On time', remainingSec: 15000, slaUtc: '2026-12-25 18:40 UTC', updated: '42m ago', slaOrder: 4, priorityOrder: 1, updatedOrder: 4 },
+        { id: 'HS-1035', subject: 'Rate limit headers missing on sandbox API responses', priority: 'MEDIUM', status: 'IN_PROGRESS', assignee: 'Elena Rostova', slaState: 'On time', remainingSec: 19200, slaUtc: '2026-12-25 19:50 UTC', updated: '1h ago', slaOrder: 5, priorityOrder: 2, updatedOrder: 5 },
+        { id: 'HS-1033', subject: 'Role permission sync delay after Okta group update', priority: 'HIGH', status: 'RESOLVED', assignee: 'Marcus Vance', slaState: 'On time', remainingSec: null, slaUtc: '2026-12-25 12:30 UTC', updated: '2h ago', slaOrder: 6, priorityOrder: 3, updatedOrder: 6 },
+        { id: 'HS-1030', subject: 'Custom email domain DKIM verification pending', priority: 'LOW', status: 'CLOSED', assignee: 'Priya Nair', slaState: 'On time', remainingSec: null, slaUtc: '2026-12-25 10:00 UTC', updated: '4h ago', slaOrder: 7, priorityOrder: 1, updatedOrder: 7 },
+        { id: 'HS-1028', subject: 'Attachment upload timeout for 18MB diagnostic bundle', priority: 'MEDIUM', status: 'OPEN', assignee: 'Unassigned', slaState: 'Due soon', remainingSec: 3120, slaUtc: '2026-12-25 15:22 UTC', updated: '5h ago', slaOrder: 3, priorityOrder: 2, updatedOrder: 8 }
+      ];
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function formatCountdown(sec) {
+        var abs = Math.abs(sec);
+        var hrs = Math.floor(abs / 3600);
+        var mins = Math.floor((abs % 3600) / 60);
+        var secs = abs % 60;
+        var sign = sec < 0 ? '-' : '';
+        if (hrs > 0) {
+          return sign + pad2(hrs) + ':' + pad2(mins) + ':' + pad2(secs);
+        }
+        return sign + pad2(mins) + ':' + pad2(secs);
+      }
+
+      var tbody = document.getElementById('ticket-table-body');
+      var skeletonBody = document.getElementById('ticket-skeleton-body');
+      var emptyState = document.getElementById('empty-filter-state');
+      var paginationSummary = document.getElementById('pagination-summary');
+
+      var searchInput = document.getElementById('search-q');
+      var statusFilter = document.getElementById('filter-status');
+      var priorityFilter = document.getElementById('filter-priority');
+      var assigneeFilter = document.getElementById('filter-assignee');
+      var sortSelect = document.getElementById('sort-select');
+      var resetFiltersBtn = document.getElementById('reset-filters-btn');
+      var refreshBtn = document.getElementById('refresh-btn');
+
+      var reconnectingBanner = document.getElementById('reconnecting-banner');
+      var socketPill = document.getElementById('socket-status-pill');
+      var socketDot = document.getElementById('socket-dot');
+      var socketLabel = document.getElementById('socket-label');
+      var bannerRetryBtn = document.getElementById('banner-retry-btn');
+
+      var navAgentsTab = document.getElementById('nav-agents-tab');
+      var headerRoleText = document.getElementById('header-role-text');
+
+      var drawer = document.getElementById('ticket-detail-drawer');
+      var closeDrawerBtn = document.getElementById('close-drawer-btn');
+      var drawerDoneBtn = document.getElementById('drawer-done-btn');
+
+      var currentViewState = 'live';
+
+      function priorityHtml(p) {
+        if (p === 'HIGH') {
+          return '<span class="inline-flex items-center gap-1.5 font-label text-label-sm font-bold text-error">' +
+            '<span class="material-symbols-outlined text-body-md text-error" aria-hidden="true">keyboard_double_arrow_up</span>' +
+            'HIGH' +
+          '</span>';
+        }
+        if (p === 'MEDIUM') {
+          return '<span class="inline-flex items-center gap-1.5 font-label text-label-sm font-bold text-warning">' +
+            '<span class="material-symbols-outlined text-body-md text-warning" aria-hidden="true">drag_handle</span>' +
+            'MEDIUM' +
+          '</span>';
+        }
+        return '<span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-subtle">' +
+          '<span class="material-symbols-outlined text-body-md text-on-surface-subtle" aria-hidden="true">keyboard_arrow_down</span>' +
+          'LOW' +
+        '</span>';
+      }
+
+      function statusBadgeClass(s) {
+        if (s === 'OPEN') return 'bg-surface text-on-surface border border-outline';
+        if (s === 'IN_PROGRESS') return 'bg-surface text-on-surface border border-outline';
+        if (s === 'RESOLVED') return 'bg-surface-subtle text-on-surface-muted border border-outline-subtle';
+        return 'bg-surface-subtle text-on-surface-subtle border border-outline-subtle';
+      }
+
+      function statusDotClass(s) {
+        if (s === 'OPEN') return 'bg-coral';
+        if (s === 'IN_PROGRESS') return 'bg-warning';
+        if (s === 'RESOLVED') return 'bg-success';
+        return 'bg-on-surface-subtle';
+      }
+
+      function slaHtml(t) {
+        if (t.remainingSec === null) {
+          return '<span title="UTC Target: ' + t.slaUtc + '" class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface-muted tabular-nums">' +
+            '<span class="material-symbols-outlined text-body-md text-success" aria-hidden="true">check_circle</span>' +
+            'Met' +
+          '</span>';
+        }
+        if (t.remainingSec <= 0) {
+          return '<span title="UTC Target: ' + t.slaUtc + '" class="inline-flex items-center gap-1.5 font-mono text-mono-sm font-bold text-error tabular-nums">' +
+            '<span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">' +
+              '<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>' +
+              '<span class="relative inline-flex rounded-full h-2 w-2 bg-error"></span>' +
+            '</span>' +
+            'Breached ' + formatCountdown(t.remainingSec) +
+          '</span>';
+        }
+        if (t.remainingSec <= 60) {
+          return '<span title="UTC Target: ' + t.slaUtc + '" class="inline-flex items-center gap-1.5 font-mono text-mono-sm font-bold text-error tabular-nums">' +
+            '<span class="material-symbols-outlined text-body-md text-error animate-pulse" aria-hidden="true">notifications_active</span>' +
+            'Due ' + formatCountdown(t.remainingSec) +
+          '</span>';
+        }
+        if (t.remainingSec <= 3600) {
+          return '<span title="UTC Target: ' + t.slaUtc + '" class="inline-flex items-center gap-1.5 font-mono text-mono-sm font-bold text-warning tabular-nums">' +
+            '<span class="material-symbols-outlined text-body-md text-warning" aria-hidden="true">timer</span>' +
+            'Due ' + formatCountdown(t.remainingSec) +
+          '</span>';
+        }
+        return '<span title="UTC Target: ' + t.slaUtc + '" class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface-muted tabular-nums">' +
+          '<span class="material-symbols-outlined text-body-md text-success" aria-hidden="true">schedule</span>' +
+          formatCountdown(t.remainingSec) +
+        '</span>';
+      }
+
+      function assigneeHtml(name) {
+        if (name === 'Unassigned') {
+          return '<div class="inline-flex items-center gap-2">' +
+            '<span class="h-6 w-6 rounded-full border border-dashed border-outline bg-surface-subtle text-on-surface-subtle inline-flex items-center justify-center shrink-0" aria-hidden="true">' +
+              '<span class="material-symbols-outlined text-body-sm">person_off</span>' +
+            '</span>' +
+            '<span class="font-body text-body-sm text-on-surface-subtle italic">Unassigned</span>' +
+          '</div>';
+        }
+        var parts = name.split(' ');
+        var initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+        var avatarTone = 'bg-on-canvas text-surface';
+        if (name.indexOf('Marcus') !== -1) avatarTone = 'bg-surface-muted text-on-surface border border-outline';
+        if (name.indexOf('Priya') !== -1) avatarTone = 'bg-surface-muted text-on-surface border border-outline';
+        return '<div class="inline-flex items-center gap-2">' +
+          '<span class="h-6 w-6 rounded-full ' + avatarTone + ' font-label text-label-sm inline-flex items-center justify-center shrink-0">' + initials + '</span>' +
+          '<span class="font-body text-body-sm text-on-surface font-bold whitespace-nowrap">' + name + '</span>' +
+        '</div>';
+      }
+
+      function openDrawer(ticket) {
+        document.getElementById('drawer-ticket-id').textContent = ticket.id;
+        document.getElementById('drawer-status-pill').textContent = ticket.status;
+        document.getElementById('drawer-subject').textContent = ticket.subject;
+        document.getElementById('drawer-assignee').textContent = ticket.assignee;
+        document.getElementById('drawer-sla').textContent = ticket.slaUtc;
+        drawer.hidden = false;
+      }
+
+      closeDrawerBtn.addEventListener('click', function () { drawer.hidden = true; });
+      drawerDoneBtn.addEventListener('click', function () { drawer.hidden = true; });
+
+      var summaryTotalPill = document.getElementById('summary-total-pill');
+      var summaryBreachedPill = document.getElementById('summary-breached-pill');
+      var summaryDuePill = document.getElementById('summary-due-pill');
+      var summaryUnassignedPill = document.getElementById('summary-unassigned-pill');
+
+      function updateSummaryPills(list) {
+        if (!summaryTotalPill) return;
+        var breached = 0, due = 0, unassigned = 0;
+        list.forEach(function (t) {
+          if (t.slaState === 'Breached') breached++;
+          if (t.slaState === 'Due soon') due++;
+          if (t.assignee === 'Unassigned') unassigned++;
+        });
+        summaryTotalPill.textContent = list.length + (list.length === 1 ? ' ticket' : ' tickets');
+        summaryBreachedPill.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-error" aria-hidden="true"></span>' + breached + ' SLA breached';
+        summaryDuePill.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-warning" aria-hidden="true"></span>' + due + ' due soon';
+        summaryUnassignedPill.textContent = unassigned + ' unassigned';
+      }
+
+      function renderTable() {
+        if (currentViewState === 'skeleton') {
+          tbody.hidden = true;
+          emptyState.hidden = true;
+          skeletonBody.hidden = false;
+          paginationSummary.textContent = 'Loading Company A tickets...';
+          return;
+        }
+        skeletonBody.hidden = true;
+
+        if (currentViewState === 'empty') {
+          tbody.hidden = true;
+          emptyState.hidden = false;
+          updateSummaryPills([]);
+          paginationSummary.textContent = 'Showing 0 of 42 Company A tickets';
+          return;
+        }
+
+        var q = searchInput.value.trim().toLowerCase();
+        var st = statusFilter.value;
+        var pr = priorityFilter.value;
+        var asg = assigneeFilter.value;
+        var sortBy = sortSelect.value;
+
+        var filtered = TICKETS.filter(function (t) {
+          if (q && t.id.toLowerCase().indexOf(q) === -1 && t.subject.toLowerCase().indexOf(q) === -1) return false;
+          if (st !== 'ALL' && t.status !== st) return false;
+          if (pr !== 'ALL' && t.priority !== pr) return false;
+          if (asg !== 'ALL' && t.assignee !== asg) return false;
+          return true;
+        });
+
+        filtered.sort(function (a, b) {
+          if (sortBy === 'sla_asc') return a.slaOrder - b.slaOrder;
+          if (sortBy === 'priority_desc') return b.priorityOrder - a.priorityOrder;
+          return a.updatedOrder - b.updatedOrder;
+        });
+
+        updateSummaryPills(filtered);
+
+        if (filtered.length === 0) {
+          tbody.hidden = true;
+          emptyState.hidden = false;
+          paginationSummary.textContent = 'Showing 0 of 42 Company A tickets';
+          return;
+        }
+
+        emptyState.hidden = true;
+        tbody.hidden = false;
+        tbody.innerHTML = '';
+
+        filtered.forEach(function (t) {
+          var tr = document.createElement('tr');
+          var idParts = t.id.split('-');
+          tr.className = 'group queue-row cursor-pointer';
+          tr.innerHTML =
+            '<td class="py-4 px-5 whitespace-nowrap">' +
+              '<span class="inline-flex items-center font-mono text-mono-sm tabular-nums tracking-tight">' +
+                '<span class="text-on-surface-subtle group-hover:text-coral/70 transition-colors">' + idParts[0] + '-</span>' +
+                '<span class="font-bold text-on-surface group-hover:text-coral transition-colors">' + (idParts[1] || '') + '</span>' +
+              '</span>' +
+            '</td>' +
+            '<td class="py-4 px-4 max-w-md">' +
+              '<div class="flex flex-col gap-0.5">' +
+                '<span class="font-body text-body-md text-on-surface font-bold group-hover:text-coral transition-colors">' + t.subject + '</span>' +
+                '<span class="font-mono text-mono-sm text-on-surface-subtle">SLA Target: ' + t.slaUtc + '</span>' +
+              '</div>' +
+            '</td>' +
+            '<td class="py-4 px-4 whitespace-nowrap">' + priorityHtml(t.priority) + '</td>' +
+            '<td class="py-4 px-4 whitespace-nowrap">' +
+              '<span class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 font-label text-label-sm ' + statusBadgeClass(t.status) + '">' +
+                '<span class="h-1.5 w-1.5 rounded-full ' + statusDotClass(t.status) + '" aria-hidden="true"></span>' +
+                t.status +
+              '</span>' +
+            '</td>' +
+            '<td class="py-4 px-4 whitespace-nowrap">' + assigneeHtml(t.assignee) + '</td>' +
+            '<td class="py-4 px-4 whitespace-nowrap" data-sla-id="' + t.id + '">' + slaHtml(t) + '</td>' +
+            '<td class="py-4 px-5 text-right whitespace-nowrap">' +
+              '<div class="inline-flex items-center justify-end gap-2">' +
+                '<span class="font-body text-body-sm text-on-surface-subtle tabular-nums">' + t.updated + '</span>' +
+                '<span class="material-symbols-outlined text-body-md text-coral opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" aria-hidden="true">arrow_forward</span>' +
+              '</div>' +
+            '</td>';
+          tr.addEventListener('click', function () { openDrawer(t); });
+          tbody.appendChild(tr);
+        });
+
+        paginationSummary.textContent = 'Showing 1–' + filtered.length + ' of 42 Company A tickets';
+      }
+
+      function setViewState(state) {
+        currentViewState = state;
+        document.querySelectorAll('.state-tab').forEach(function (btn) {
+          var active = btn.getAttribute('data-state-btn') === state;
+          btn.className = active
+            ? 'state-tab rounded-full bg-coral text-on-coral px-3 py-0.5 font-label text-label-sm'
+            : 'state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm';
+        });
+
+        var isReconnecting = state === 'reconnecting';
+        reconnectingBanner.hidden = !isReconnecting;
+        if (isReconnecting) {
+          socketPill.className = 'inline-flex items-center gap-2 rounded-full bg-warning-container text-on-warning-container px-3 py-1 font-label text-label-sm transition-colors duration-state-change';
+          socketDot.className = 'h-2 w-2 rounded-full bg-warning';
+          socketLabel.textContent = 'Reconnecting...';
+        } else {
+          socketPill.className = 'inline-flex items-center gap-2 rounded-full bg-success-container text-on-success-container px-3 py-1 font-label text-label-sm transition-colors duration-state-change';
+          socketDot.className = 'h-2 w-2 rounded-full bg-success';
+          socketLabel.textContent = 'Live socket';
+        }
+
+        renderTable();
+      }
+
+      document.querySelectorAll('.state-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setViewState(btn.getAttribute('data-state-btn'));
+        });
+      });
+
+      socketPill.addEventListener('click', function () {
+        setViewState(currentViewState === 'reconnecting' ? 'live' : 'reconnecting');
+      });
+      bannerRetryBtn.addEventListener('click', function () { setViewState('live'); });
+
+      document.querySelectorAll('.role-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var role = btn.getAttribute('data-role-btn');
+          document.querySelectorAll('.role-tab').forEach(function (b) {
+            var active = b.getAttribute('data-role-btn') === role;
+            b.className = active
+              ? 'role-tab rounded-full bg-coral text-on-coral px-3 py-0.5 font-label text-label-sm'
+              : 'role-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm';
+          });
+          headerRoleText.textContent = role;
+          navAgentsTab.hidden = role !== 'ADMIN';
+        });
+      });
+
+      [searchInput, statusFilter, priorityFilter, assigneeFilter, sortSelect].forEach(function (el) {
+        el.addEventListener('input', function () {
+          if (currentViewState === 'empty' || currentViewState === 'skeleton') currentViewState = 'live';
+          renderTable();
+        });
+        el.addEventListener('change', function () {
+          if (currentViewState === 'empty' || currentViewState === 'skeleton') currentViewState = 'live';
+          renderTable();
+        });
+      });
+
+      resetFiltersBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        statusFilter.value = 'ALL';
+        priorityFilter.value = 'ALL';
+        assigneeFilter.value = 'ALL';
+        setViewState('live');
+      });
+
+      refreshBtn.addEventListener('click', function () {
+        setViewState('skeleton');
+        setTimeout(function () { setViewState('live'); }, 600);
+      });
+
+      renderTable();
+
+      setInterval(function () {
+        if (currentViewState === 'skeleton' || currentViewState === 'empty') return;
+        var summaryNeedsUpdate = false;
+        TICKETS.forEach(function (t) {
+          if (t.remainingSec === null) return;
+          t.remainingSec -= 1;
+
+          var nextState = t.remainingSec <= 0 ? 'Breached' : (t.remainingSec <= 3600 ? 'Due soon' : 'On time');
+          if (nextState !== t.slaState) {
+            t.slaState = nextState;
+            summaryNeedsUpdate = true;
+          }
+
+          var cell = tbody.querySelector('[data-sla-id="' + t.id + '"]');
+          if (cell) {
+            cell.innerHTML = slaHtml(t);
+          }
+        });
+
+        if (summaryNeedsUpdate) {
+          updateSummaryPills(TICKETS);
+        }
+      }, 1000);
+    })();
+  </script>
+
+
+</body></html>

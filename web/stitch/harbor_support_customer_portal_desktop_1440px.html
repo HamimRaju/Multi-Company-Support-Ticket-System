@@ -1,0 +1,748 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harbor Support — Customer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;family=PT+Serif:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral': '#D43A2C',
+        'on-coral': '#FFFFFF',
+        'coral-hover': '#B82E22',
+        'coral-container': '#FFDAD5',
+        'on-coral-container': '#690001',
+        'coral-subtle': '#FFEDEA',
+        'canvas': '#F7F5F8',
+        'on-canvas': '#0B1221',
+        'surface': '#FFFFFF',
+        'on-surface': '#0B1221',
+        'surface-muted': '#F2F4F8',
+        'on-surface-muted': '#334155',
+        'surface-subtle': '#FAFBFC',
+        'on-surface-subtle': '#526075',
+        'outline': '#CBD5E1',
+        'outline-subtle': '#E2E8F0',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#451A03',
+        'success': '#146C43',
+        'on-success': '#FFFFFF',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#0A3622',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"PT Serif"', 'sans-serif'],
+        'headline': ['"PT Serif"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"PT Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Preview State Switcher -->
+  <div class="w-full border-b border-outline-subtle bg-surface-muted px-6 py-2">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle uppercase">Portal View</span>
+        <div class="inline-flex items-center rounded-full border border-outline-subtle bg-surface p-0.5 gap-1" role="tablist" aria-label="Customer portal preview state">
+          <button type="button" data-p-state="open" class="p-state-tab rounded-full bg-coral text-on-coral px-3 py-0.5 font-label text-label-sm">
+            <span data-design-text-token="label-sm">Open Ticket</span>
+          </button>
+          <button type="button" data-p-state="resolved" class="p-state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+            <span data-design-text-token="label-sm">Resolved</span>
+          </button>
+          <button type="button" data-p-state="closed" class="p-state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+            <span data-design-text-token="label-sm">Closed</span>
+          </button>
+          <button type="button" data-p-state="empty" class="p-state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+            <span data-design-text-token="label-sm">Empty List</span>
+          </button>
+          <button type="button" data-p-state="create" class="p-state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm">
+            <span data-design-text-token="label-sm">Create Modal</span>
+          </button>
+        </div>
+      </div>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle">Signed in as Henrik Lindqvist</span>
+    </div>
+  </div>
+
+  <!-- Customer Top Shell -->
+  <header class="w-full border-b border-outline-subtle bg-surface px-6 py-3.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <!-- Left: Brand Mark + Company Badge + CUSTOMER Role Pill -->
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2.5">
+          <svg class="h-8 w-8 shrink-0 text-on-surface" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M6 12C6 9.79086 7.79086 8 10 8H11.5V18.5C11.5 22.0899 14.4101 25 18 25C21.5899 25 24.5 22.0899 24.5 18.5V8H26C28.2091 8 30 9.79086 30 12V18.5C30 25.1274 24.6274 30.5 18 30.5C11.3726 30.5 6 25.1274 6 18.5V12Z" fill="currentColor"></path>
+            <circle class="text-coral" cx="18" cy="8.5" r="3" fill="currentColor"></circle>
+            <rect class="text-coral" x="15.5" y="13.5" width="5" height="8" rx="2.5" fill="currentColor"></rect>
+          </svg>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface font-bold tracking-tight">Harbor Support</span>
+        </div>
+
+        <span class="h-5 w-px bg-outline-subtle" aria-hidden="true"></span>
+
+        <div class="inline-flex items-center rounded-md border border-outline-subtle bg-surface-subtle overflow-hidden shadow-[0_1px_2px_rgba(11,18,33,0.03)]">
+          <span data-component-id="badge-company" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1.5 bg-surface px-2.5 py-1 font-label text-label-sm font-bold text-on-surface">
+            <span class="material-symbols-outlined text-body-md text-on-surface-subtle" aria-hidden="true">domain</span>
+            <span data-design-text-token="label-sm">Company A</span>
+          </span>
+          <span data-component-id="badge-role" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1.5 border-l border-outline-subtle bg-surface-subtle px-2.5 py-1 font-mono text-mono-sm font-bold text-coral tracking-wide">
+            <span class="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true"></span>
+            <span data-design-text-token="mono-sm">CUSTOMER</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Live Socket Indicator + Create Ticket Primary CTA + Logout -->
+      <div class="flex items-center gap-3">
+        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-2 rounded-md border border-success/35 bg-surface px-2.5 py-1 shadow-[0_1px_2px_rgba(11,18,33,0.03)]">
+          <span class="relative flex h-2 w-2" aria-hidden="true">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
+          </span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm font-bold text-success tracking-wide">LIVE</span>
+          <span class="border-l border-outline-subtle pl-2 font-label text-label-sm text-on-surface-muted">Socket</span>
+        </span>
+
+        <button id="open-create-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-md bg-coral text-on-coral px-5 py-2 font-label text-label-lg transition-colors duration-state-change hover:bg-coral-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg">Create Ticket</span>
+        </button>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 rounded-md border border-outline bg-surface text-on-surface px-4 py-2 font-label text-label-lg transition-colors duration-state-change hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+          <span class="material-symbols-outlined text-body-lg text-on-surface-muted" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Log out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Customer Portal Split Workspace -->
+  <main class="flex-1 px-6 py-6">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Own-Tickets List with Search, Status Filter, Priority & SLA -->
+      <section aria-label="My support tickets" class="lg:col-span-5 rounded-xl border border-outline-subtle bg-surface shadow-[0_1px_2px_rgba(11,18,33,0.04),0_8px_24px_-8px_rgba(11,18,33,0.07)] overflow-hidden flex flex-col">
+        <div class="p-5 border-b border-outline-subtle bg-surface-subtle/50 flex flex-col gap-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-title-md text-coral" aria-hidden="true">confirmation_number</span>
+              <h1 data-design-text-token="title-lg" class="font-headline text-title-lg font-bold text-on-surface">My Tickets</h1>
+            </div>
+            <span id="ticket-count-label" data-design-text-token="mono-sm" class="rounded-md border border-outline-subtle bg-surface px-2.5 py-0.5 font-mono text-mono-sm font-bold text-on-surface-muted">4 tickets</span>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="relative flex-1">
+              <span class="material-symbols-outlined text-body-lg text-on-surface-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="c-search" type="search" placeholder="Search your tickets..." aria-label="Search your tickets" class="w-full rounded-md border border-outline bg-surface pl-9 pr-3 py-2 font-body text-body-sm text-on-surface placeholder:text-on-surface-subtle focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container">
+            </div>
+            <select id="c-status-filter" aria-label="Filter by status" class="rounded-md border border-outline bg-surface pl-3 pr-8 py-2 font-mono text-mono-sm font-bold text-on-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container">
+              <option value="ALL">Status: All</option>
+              <option value="OPEN">OPEN</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="RESOLVED">RESOLVED</option>
+              <option value="CLOSED">CLOSED</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ticket List Container -->
+        <div id="c-ticket-list" class="p-3 flex flex-col gap-2.5 bg-surface-subtle/40">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty-State Prompt -->
+        <div id="c-empty-state" hidden class="px-6 py-14 text-center flex flex-col items-center gap-3">
+          <div class="h-11 w-11 rounded-full bg-surface-muted text-coral flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">inbox</span>
+          </div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No tickets found</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle max-w-xs">
+            You do not have any support tickets matching this view. Start a new request anytime.
+          </p>
+          <button id="empty-create-btn" type="button" class="mt-1 inline-flex items-center gap-1.5 rounded-md bg-coral text-on-coral px-4 py-2 font-label text-label-lg hover:bg-coral-hover">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Create Ticket</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Customer-Only Ticket Detail & Public Conversation -->
+      <section id="c-detail-pane" aria-label="Ticket conversation" class="lg:col-span-7 rounded-xl border border-outline-subtle bg-surface shadow-[0_1px_2px_rgba(11,18,33,0.04),0_8px_24px_-8px_rgba(11,18,33,0.07)] flex flex-col overflow-hidden">
+        <!-- Detail Header -->
+        <div class="p-6 border-b border-outline-subtle bg-surface flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span id="d-key" data-design-text-token="mono-sm" class="inline-flex items-center rounded-md border border-outline-subtle bg-surface-subtle px-2 py-0.5 font-mono text-mono-sm"><span class="text-on-surface-subtle">HS-</span><span class="font-bold text-on-surface">1042</span></span>
+              <span id="d-status" class="inline-flex items-center gap-1.5 rounded-md border border-coral/35 bg-surface px-2.5 py-0.5 font-mono text-mono-sm font-bold text-coral"><span class="h-1.5 w-1.5 rounded-full bg-coral"></span>OPEN</span>
+              <span id="d-priority" class="inline-flex items-center gap-1 font-mono text-mono-sm font-bold text-error"><span class="h-1.5 w-1.5 rounded-full bg-error"></span>HIGH</span>
+            </div>
+            <span id="d-sla" data-design-text-token="mono-sm" class="inline-flex items-center gap-1 rounded-md border border-warning/30 bg-warning-container/45 px-2.5 py-0.5 font-mono text-mono-sm font-bold text-on-warning-container">
+              <span class="material-symbols-outlined text-body-sm text-warning" aria-hidden="true">schedule</span>
+              Due in 18m
+            </span>
+          </div>
+          <h2 id="d-title" data-design-text-token="headline-md" class="font-headline text-headline-md font-bold text-on-surface tracking-tight">
+            SSO SAML assertion failing for EU warehouse team
+          </h2>
+          <div class="flex items-center gap-2 text-on-surface-subtle">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">person</span>
+            <span id="d-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">
+              Opened by Henrik Lindqvist · Company A · Last updated 13:48 UTC
+            </span>
+          </div>
+        </div>
+
+        <!-- Customer-Only Public Timeline -->
+        <div id="d-timeline" class="p-5 flex flex-col gap-4 bg-surface-subtle/50">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- RESOLVED Notice (shown when ticket is RESOLVED) -->
+        <div id="d-resolved-notice" hidden class="mx-5 mt-4 rounded-md border border-success/30 bg-success-container px-4 py-3 flex items-center gap-2.5 text-on-success-container">
+          <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-hidden="true">info</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">
+            <strong class="font-label">This ticket is marked Resolved.</strong> Sending a reply below will automatically reopen it for our support team.
+          </span>
+        </div>
+
+        <!-- Reply Composer (OPEN / IN_PROGRESS / RESOLVED) -->
+        <div id="d-composer" class="p-5 border-t border-outline-subtle bg-surface flex flex-col gap-3">
+          <textarea id="d-reply-input" rows="3" placeholder="Write a reply to Harbor Support..." aria-label="Reply to ticket" class="w-full rounded-lg border border-outline bg-surface-subtle/50 px-4 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:bg-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container"></textarea>
+          <div class="flex items-center justify-between gap-3">
+            <span data-design-text-token="body-sm" class="inline-flex items-center gap-1.5 font-body text-body-sm text-on-surface-subtle">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">attach_file</span>
+              Attachments allowed on new tickets (PDF, PNG, JPG · max 5 MB)
+            </span>
+            <button id="d-send-btn" type="button" class="inline-flex items-center gap-1.5 rounded-md bg-coral text-on-coral px-5 py-2.5 font-label text-label-lg shadow-sm hover:bg-coral-hover">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">send</span>
+              <span data-design-text-token="label-lg">Send Reply</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CLOSED Locked Notice (replaces reply box when CLOSED) -->
+        <div id="d-closed-notice" hidden class="p-5 border-t border-outline-subtle bg-surface-muted flex items-center gap-3">
+          <div class="h-9 w-9 rounded-full bg-surface border border-outline-subtle text-on-surface-muted flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">This ticket is closed — replies are disabled</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">Create a new ticket if you need further assistance with this issue.</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Create Ticket Modal (Multipart Form: Title, Description, Priority, Single File Dropzone, 413 Error) -->
+  <div id="create-modal" hidden role="dialog" aria-modal="true" aria-labelledby="create-modal-title" class="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 p-6">
+    <div class="w-full max-w-xl rounded-lg border border-outline-subtle bg-surface p-6 flex flex-col gap-5">
+      <div class="flex items-center justify-between border-b border-outline-subtle pb-3">
+        <div class="flex flex-col">
+          <h2 id="create-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Create Support Ticket</h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">Submitted for Company A workspace</span>
+        </div>
+        <button id="close-create-btn" type="button" aria-label="Close create ticket modal" class="rounded-md p-1.5 text-on-surface-subtle hover:bg-surface-muted">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Inline Validation / 413 Error Banner -->
+      <div id="create-error-banner" hidden role="alert" class="rounded-md border border-error/30 bg-error-container px-4 py-3 flex items-start gap-2.5 text-on-error-container">
+        <span class="material-symbols-outlined text-title-md text-error shrink-0 mt-0.5" aria-hidden="true">error</span>
+        <div class="flex flex-col gap-0.5">
+          <span id="create-error-title" data-design-text-token="label-lg" class="font-label text-label-lg">File too large (413 Payload Too Large)</span>
+          <span id="create-error-msg" data-design-text-token="body-sm" class="font-body text-body-sm">Attachment exceeds the 5 MB maximum limit. Please select a smaller PDF, PNG, or JPG file.</span>
+        </div>
+      </div>
+
+      <form id="create-ticket-form" class="flex flex-col gap-4" novalidate>
+        <label class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Title</span>
+          <input id="f-title" type="text" placeholder="Brief summary of the issue" class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Description</span>
+          <textarea id="f-desc" rows="3" placeholder="Include steps to reproduce, timestamps, or error messages..." class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container"></textarea>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Priority</span>
+          <select id="f-priority" class="w-full rounded border border-outline bg-surface pl-3.5 pr-8 py-2.5 font-body text-body-md text-on-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container">
+            <option value="HIGH">HIGH — Urgent operational blocker</option>
+            <option value="MEDIUM" selected>MEDIUM — Standard issue</option>
+            <option value="LOW">LOW — General question or minor request</option>
+          </select>
+        </label>
+
+        <!-- Single File Dropzone / Picker -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Attachment (optional)</span>
+            <button id="sim-413-btn" type="button" class="font-label text-label-sm text-on-coral-container underline">Simulate &gt;5 MB (413)</button>
+          </div>
+          <label class="rounded-md border border-dashed border-outline bg-surface-subtle px-4 py-5 flex flex-col items-center gap-1.5 text-center cursor-pointer hover:bg-surface-muted transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md text-coral" aria-hidden="true">upload_file</span>
+            <span id="f-file-label" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Choose a file or drag it here</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">PDF, PNG, JPG · Max 5 MB (1 file)</span>
+            <input id="f-file" type="file" accept=".pdf,.png,.jpg,.jpeg" class="sr-only">
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-outline-subtle">
+          <button id="cancel-create-btn" type="button" class="rounded-md border border-outline bg-surface text-on-surface px-5 py-2.5 font-label text-label-lg hover:bg-surface-muted">
+            <span data-design-text-token="label-lg">Cancel</span>
+          </button>
+          <button type="submit" class="rounded-md bg-coral text-on-coral px-6 py-2.5 font-label text-label-lg hover:bg-coral-hover">
+            <span data-design-text-token="label-lg">Submit Ticket</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var tickets = [
+        {
+          id: 'HS-1042',
+          title: 'SSO SAML assertion failing for EU warehouse team',
+          status: 'OPEN',
+          priority: 'HIGH',
+          sla: 'Due in 18m',
+          updated: '13:48 UTC',
+          replies: [
+            {
+              author: 'Henrik Lindqvist',
+              role: 'Customer',
+              time: '13:36 UTC',
+              body: 'Our Rotterdam warehouse operators started receiving SAML_ASSERTION_INVALID_AUDIENCE after we rotated the Okta IdP certificate this morning.',
+              attachment: { name: 'saml-error-screenshot.png', size: '840 KB' }
+            },
+            {
+              author: 'Elena Rostova',
+              role: 'Harbor Support',
+              time: '13:48 UTC',
+              body: 'Hi Henrik — we reviewed the screenshot. Please update the Audience URI in Okta to urn:harbor:company-a:prod and let us know once a test operator signs in.'
+            }
+          ]
+        },
+        {
+          id: 'HS-1039',
+          title: 'Exported CSV missing timezone offset on audit logs',
+          status: 'IN_PROGRESS',
+          priority: 'MEDIUM',
+          sla: 'On time',
+          updated: '11:20 UTC',
+          replies: [
+            {
+              author: 'Henrik Lindqvist',
+              role: 'Customer',
+              time: '10:55 UTC',
+              body: 'Downloaded monthly audit CSV shows timestamps without the UTC offset suffix.',
+              attachment: { name: 'audit-sample.pdf', size: '1.2 MB' }
+            }
+          ]
+        },
+        {
+          id: 'HS-1033',
+          title: 'Role permission sync delay after Okta group update',
+          status: 'RESOLVED',
+          priority: 'HIGH',
+          sla: 'On time',
+          updated: 'Yesterday',
+          replies: [
+            {
+              author: 'Henrik Lindqvist',
+              role: 'Customer',
+              time: 'Yesterday',
+              body: 'Two newly added operators waited 15 minutes for permissions to propagate.'
+            },
+            {
+              author: 'Marcus Vance',
+              role: 'Harbor Support',
+              time: 'Yesterday',
+              body: 'We cleared the stale SCIM webhook queue and verified sub-minute sync for Company A.'
+            }
+          ]
+        },
+        {
+          id: 'HS-1030',
+          title: 'Custom email domain DKIM verification pending',
+          status: 'CLOSED',
+          priority: 'LOW',
+          sla: 'On time',
+          updated: 'Dec 23',
+          replies: [
+            {
+              author: 'Priya Nair',
+              role: 'Harbor Support',
+              time: 'Dec 23',
+              body: 'DKIM records are verified and active. Closing this ticket.'
+            }
+          ]
+        }
+      ];
+
+      var selectedId = 'HS-1042';
+      var forceEmpty = false;
+
+      var listEl = document.getElementById('c-ticket-list');
+      var emptyEl = document.getElementById('c-empty-state');
+      var countEl = document.getElementById('ticket-count-label');
+      var searchEl = document.getElementById('c-search');
+      var filterEl = document.getElementById('c-status-filter');
+
+      var dKey = document.getElementById('d-key');
+      var dStatus = document.getElementById('d-status');
+      var dPriority = document.getElementById('d-priority');
+      var dSla = document.getElementById('d-sla');
+      var dTitle = document.getElementById('d-title');
+      var dMeta = document.getElementById('d-meta');
+      var dTimeline = document.getElementById('d-timeline');
+      var dResolved = document.getElementById('d-resolved-notice');
+      var dComposer = document.getElementById('d-composer');
+      var dClosed = document.getElementById('d-closed-notice');
+      var dReplyInput = document.getElementById('d-reply-input');
+
+      var createModal = document.getElementById('create-modal');
+      var createErr = document.getElementById('create-error-banner');
+      var createErrTitle = document.getElementById('create-error-title');
+      var createErrMsg = document.getElementById('create-error-msg');
+
+      function sClass(s) {
+        if (s === 'OPEN') return 'border border-coral/20 bg-coral-subtle text-on-coral-container';
+        if (s === 'IN_PROGRESS') return 'border border-warning/20 bg-warning-container text-on-warning-container';
+        if (s === 'RESOLVED') return 'border border-success/20 bg-success-container text-on-success-container';
+        return 'border border-outline-subtle bg-surface-muted text-on-surface-subtle';
+      }
+
+      function pClass(p) {
+        if (p === 'HIGH') return 'bg-error-container text-on-error-container';
+        if (p === 'MEDIUM') return 'bg-warning-container text-on-warning-container';
+        return 'bg-surface-muted text-on-surface-muted';
+      }
+
+      function getInitials(name) {
+        return name.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+      }
+
+      function renderDetail(t) {
+        var idParts = t.id.split('-');
+        dKey.innerHTML = idParts.length === 2
+          ? '<span class="text-on-surface-subtle">' + idParts[0] + '-</span><span class="font-bold text-on-surface">' + idParts[1] + '</span>'
+          : t.id;
+        dStatus.outerHTML = renderStatusBadge(t.status).replace('<span class="', '<span id="d-status" class="');
+        dStatus = document.getElementById('d-status');
+        dPriority.outerHTML = renderPriorityDot(t.priority).replace('<span class="', '<span id="d-priority" class="');
+        dPriority = document.getElementById('d-priority');
+        dSla.outerHTML = renderSlaChip(t.sla).replace('<span class="', '<span id="d-sla" class="');
+        dSla = document.getElementById('d-sla');
+        dTitle.textContent = t.title;
+        dMeta.textContent = 'Opened by Henrik Lindqvist · Company A · Last updated ' + t.updated;
+
+        dTimeline.innerHTML = '';
+        t.replies.forEach(function (r) {
+          var isSupport = r.role === 'Harbor Support';
+          var card = document.createElement('article');
+          card.className = isSupport
+            ? 'rounded-xl border border-outline-subtle border-l-4 border-l-coral bg-surface shadow-[0_1px_2px_rgba(11,18,33,0.04),0_4px_14px_-6px_rgba(11,18,33,0.06)] overflow-hidden'
+            : 'rounded-xl border border-outline-subtle border-l-4 border-l-on-surface bg-surface shadow-[0_1px_2px_rgba(11,18,33,0.04),0_4px_14px_-6px_rgba(11,18,33,0.06)] overflow-hidden';
+
+          var avatarClass = isSupport
+            ? 'h-8 w-8 rounded-full bg-coral text-on-coral flex items-center justify-center font-label text-label-sm font-bold shadow-sm shrink-0'
+            : 'h-8 w-8 rounded-full bg-on-surface text-surface flex items-center justify-center font-label text-label-sm font-bold shrink-0';
+
+          var roleBadge = isSupport
+            ? '<span class="inline-flex items-center gap-1.5 rounded-md border border-coral/35 bg-surface px-2 py-0.5 font-mono text-mono-sm font-bold text-coral"><span class="h-1.5 w-1.5 rounded-full bg-coral"></span>Harbor Support</span>'
+            : '<span class="rounded-md border border-outline-subtle bg-surface px-2 py-0.5 font-mono text-mono-sm text-on-surface-muted">Customer</span>';
+
+          var attHtml = r.attachment
+            ? '<div class="flex items-center justify-between gap-2 rounded-lg border border-outline-subtle bg-surface-subtle px-3.5 py-2.5">' +
+                '<div class="flex items-center gap-2.5 min-w-0">' +
+                  '<span class="material-symbols-outlined text-body-lg text-coral shrink-0">description</span>' +
+                  '<span class="font-label text-label-sm font-bold text-on-surface truncate">' + r.attachment.name + '</span>' +
+                  '<span class="font-mono text-mono-sm text-on-surface-subtle shrink-0">' + r.attachment.size + '</span>' +
+                '</div>' +
+                '<button type="button" class="rounded-md border border-outline bg-surface px-3 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted shrink-0">Download</button>' +
+              '</div>'
+            : '';
+
+          card.innerHTML =
+            '<div class="px-5 py-3 border-b border-outline-subtle bg-surface-subtle/70 flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<div class="' + avatarClass + '">' + getInitials(r.author) + '</div>' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<span class="font-title text-title-md font-bold text-on-surface">' + r.author + '</span>' +
+                  roleBadge +
+                '</div>' +
+              '</div>' +
+              '<span class="font-mono text-mono-sm text-on-surface-subtle shrink-0">' + r.time + '</span>' +
+            '</div>' +
+            '<div class="p-5 flex flex-col gap-3">' +
+              '<p class="font-body text-body-md text-on-surface leading-relaxed">' + r.body + '</p>' +
+              attHtml +
+            '</div>';
+          dTimeline.appendChild(card);
+        });
+
+        dResolved.hidden = t.status !== 'RESOLVED';
+        dComposer.hidden = t.status === 'CLOSED';
+        dClosed.hidden = t.status !== 'CLOSED';
+      }
+
+      function renderTicketId(id) {
+        var parts = id.split('-');
+        if (parts.length !== 2) return id;
+        return '<span class="inline-flex items-center rounded-md border border-outline-subtle bg-surface-subtle px-2 py-0.5 font-mono text-mono-sm"><span class="text-on-surface-subtle">' + parts[0] + '-</span><span class="font-bold text-on-surface">' + parts[1] + '</span></span>';
+      }
+
+      function renderPriorityDot(p) {
+        var b1 = p === 'HIGH' ? 'bg-error' : (p === 'MEDIUM' ? 'bg-warning' : 'bg-on-surface-subtle');
+        var b2 = p === 'HIGH' ? 'bg-error' : (p === 'MEDIUM' ? 'bg-warning' : 'bg-outline-subtle');
+        var b3 = p === 'HIGH' ? 'bg-error' : 'bg-outline-subtle';
+        var txt = p === 'HIGH' ? 'text-error' : (p === 'MEDIUM' ? 'text-warning' : 'text-on-surface-muted');
+        var label = p === 'HIGH' ? 'High' : (p === 'MEDIUM' ? 'Medium' : 'Low');
+        return '<span class="inline-flex items-center gap-1.5 rounded-md border border-outline-subtle bg-surface px-2 py-0.5 font-label text-label-sm font-bold ' + txt + '">' +
+          '<span class="inline-flex items-end gap-[2px] h-3" aria-hidden="true">' +
+            '<span class="w-[2.5px] h-1.5 rounded-full ' + b1 + '"></span>' +
+            '<span class="w-[2.5px] h-2.5 rounded-full ' + b2 + '"></span>' +
+            '<span class="w-[2.5px] h-3 rounded-full ' + b3 + '"></span>' +
+          '</span>' +
+          label +
+        '</span>';
+      }
+
+      function renderStatusBadge(s) {
+        if (s === 'OPEN') {
+          return '<span class="inline-flex items-center gap-1.5 rounded-full border border-coral/30 bg-coral-subtle/40 px-2.5 py-0.5 font-label text-label-sm font-bold text-coral"><span class="h-1.5 w-1.5 rounded-full bg-coral"></span>Open</span>';
+        }
+        if (s === 'IN_PROGRESS') {
+          return '<span class="inline-flex items-center gap-1 rounded-full border border-warning/35 bg-warning-container/45 px-2.5 py-0.5 font-label text-label-sm font-bold text-on-warning-container"><span class="material-symbols-outlined text-body-sm text-warning" aria-hidden="true">timelapse</span>In Progress</span>';
+        }
+        if (s === 'RESOLVED') {
+          return '<span class="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success-container/50 px-2.5 py-0.5 font-label text-label-sm font-bold text-on-success-container"><span class="material-symbols-outlined text-body-sm text-success" aria-hidden="true">check_circle</span>Resolved</span>';
+        }
+        return '<span class="inline-flex items-center gap-1 rounded-full border border-outline-subtle bg-surface-muted px-2.5 py-0.5 font-label text-label-sm font-bold text-on-surface-subtle"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">lock</span>Closed</span>';
+      }
+
+      function renderSlaChip(sla) {
+        var urgent = sla.indexOf('Due') !== -1 || sla.indexOf('Breached') !== -1;
+        if (urgent) {
+          return '<span class="inline-flex items-center gap-1 rounded-md border border-warning/30 bg-warning-container/45 px-2 py-0.5 font-mono text-mono-sm font-bold text-on-warning-container"><span class="material-symbols-outlined text-body-sm text-warning" aria-hidden="true">schedule</span>' + sla + '</span>';
+        }
+        return '<span class="inline-flex items-center gap-1 font-mono text-mono-sm text-on-surface-subtle"><span class="material-symbols-outlined text-body-sm text-success" aria-hidden="true">check_circle</span>SLA: ' + sla + '</span>';
+      }
+
+      function renderList() {
+        var q = searchEl.value.trim().toLowerCase();
+        var st = filterEl.value;
+        var filtered = forceEmpty ? [] : tickets.filter(function (t) {
+          var mq = !q || t.id.toLowerCase().includes(q) || t.title.toLowerCase().includes(q);
+          var ms = st === 'ALL' || t.status === st;
+          return mq && ms;
+        });
+
+        countEl.textContent = filtered.length + (filtered.length === 1 ? ' ticket' : ' tickets');
+        listEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          listEl.hidden = true;
+          emptyEl.hidden = false;
+          return;
+        }
+        listEl.hidden = false;
+        emptyEl.hidden = true;
+
+        filtered.forEach(function (t) {
+          var active = t.id === selectedId;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'w-full text-left rounded-xl border border-coral/40 border-l-4 border-l-coral bg-surface shadow-[0_2px_10px_rgba(212,58,44,0.08)] p-4 flex flex-col gap-2.5 transition-all duration-state-change'
+            : 'w-full text-left rounded-xl border border-outline-subtle bg-surface hover:border-outline hover:shadow-[0_2px_8px_rgba(11,18,33,0.05)] p-4 flex flex-col gap-2.5 transition-all duration-state-change';
+          btn.innerHTML =
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2">' +
+                renderTicketId(t.id) +
+                renderPriorityDot(t.priority) +
+              '</div>' +
+              renderStatusBadge(t.status) +
+            '</div>' +
+            '<p class="font-title text-title-md font-bold text-on-surface leading-snug line-clamp-2">' + t.title + '</p>' +
+            '<div class="flex items-center justify-between gap-2 pt-1 border-t border-outline-subtle/60">' +
+              renderSlaChip(t.sla) +
+              '<span class="inline-flex items-center gap-1 font-mono text-mono-sm text-on-surface-subtle">' +
+                t.updated +
+                (active ? '<span class="material-symbols-outlined text-body-md text-coral" aria-hidden="true">chevron_right</span>' : '') +
+              '</span>' +
+            '</div>';
+          btn.addEventListener('click', function () {
+            selectedId = t.id;
+            renderList();
+            renderDetail(t);
+          });
+          listEl.appendChild(btn);
+        });
+      }
+
+      document.getElementById('d-send-btn').addEventListener('click', function () {
+        var text = dReplyInput.value.trim();
+        if (!text) return;
+        var t = tickets.find(function (x) { return x.id === selectedId; });
+        if (!t || t.status === 'CLOSED') return;
+        if (t.status === 'RESOLVED') t.status = 'OPEN';
+        t.replies.push({ author: 'Henrik Lindqvist', role: 'Customer', time: 'Just now', body: text });
+        t.updated = 'Just now';
+        dReplyInput.value = '';
+        renderList();
+        renderDetail(t);
+      });
+
+      function openCreateModal() {
+        createErr.hidden = true;
+        createModal.hidden = false;
+      }
+      document.getElementById('open-create-btn').addEventListener('click', openCreateModal);
+      document.getElementById('empty-create-btn').addEventListener('click', openCreateModal);
+      document.getElementById('close-create-btn').addEventListener('click', function () { createModal.hidden = true; });
+      document.getElementById('cancel-create-btn').addEventListener('click', function () { createModal.hidden = true; });
+
+      document.getElementById('sim-413-btn').addEventListener('click', function () {
+        createErrTitle.textContent = 'File too large (413 Payload Too Large)';
+        createErrMsg.textContent = 'diagnostic-video.mp4 (14.2 MB) exceeds the 5 MB limit. Choose a PDF, PNG, or JPG under 5 MB.';
+        createErr.hidden = false;
+      });
+
+      document.getElementById('create-ticket-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var title = document.getElementById('f-title').value.trim();
+        var desc = document.getElementById('f-desc').value.trim();
+        if (!title || !desc) {
+          createErrTitle.textContent = 'Missing required fields';
+          createErrMsg.textContent = 'Please enter both a ticket title and description before submitting.';
+          createErr.hidden = false;
+          return;
+        }
+        var newId = 'HS-' + (1043 + tickets.length);
+        var nt = {
+          id: newId,
+          title: title,
+          status: 'OPEN',
+          priority: document.getElementById('f-priority').value,
+          sla: 'On time',
+          updated: 'Just now',
+          replies: [{ author: 'Henrik Lindqvist', role: 'Customer', time: 'Just now', body: desc }]
+        };
+        tickets.unshift(nt);
+        selectedId = newId;
+        forceEmpty = false;
+        createModal.hidden = true;
+        document.getElementById('create-ticket-form').reset();
+        renderList();
+        renderDetail(nt);
+      });
+
+      document.querySelectorAll('.p-state-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var state = btn.getAttribute('data-p-state');
+          document.querySelectorAll('.p-state-tab').forEach(function (b) {
+            var active = b === btn;
+            b.className = active
+              ? 'p-state-tab rounded-full bg-coral text-on-coral px-3 py-0.5 font-label text-label-sm'
+              : 'p-state-tab rounded-full text-on-surface-muted hover:text-on-surface px-3 py-0.5 font-label text-label-sm';
+          });
+          forceEmpty = state === 'empty';
+          createModal.hidden = state !== 'create';
+          if (state === 'open') selectedId = 'HS-1042';
+          if (state === 'resolved') selectedId = 'HS-1033';
+          if (state === 'closed') selectedId = 'HS-1030';
+          var sel = tickets.find(function (x) { return x.id === selectedId; });
+          renderList();
+          if (sel) renderDetail(sel);
+        });
+      });
+
+      searchEl.addEventListener('input', renderList);
+      filterEl.addEventListener('change', renderList);
+
+      renderList();
+      renderDetail(tickets[0]);
+    })();
+  </script>
+
+
+</body></html>

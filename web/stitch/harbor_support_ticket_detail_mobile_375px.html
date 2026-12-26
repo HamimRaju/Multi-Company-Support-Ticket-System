@@ -1,0 +1,611 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harbor Support — Ticket HS-1042 (Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;family=PT+Serif:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral': '#D43A2C',
+        'on-coral': '#FFFFFF',
+        'coral-hover': '#B82E22',
+        'coral-container': '#FFDAD5',
+        'on-coral-container': '#690001',
+        'coral-subtle': '#FFEDEA',
+        'canvas': '#F7F5F8',
+        'on-canvas': '#0B1221',
+        'surface': '#FFFFFF',
+        'on-surface': '#0B1221',
+        'surface-muted': '#F2F4F8',
+        'on-surface-muted': '#334155',
+        'surface-subtle': '#FAFBFC',
+        'on-surface-subtle': '#526075',
+        'outline': '#CBD5E1',
+        'outline-subtle': '#E2E8F0',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#451A03',
+        'success': '#146C43',
+        'on-success': '#FFFFFF',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#0A3622',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'card-pad': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"PT Serif"', 'sans-serif'],
+        'headline': ['"PT Serif"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"PT Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- State Switcher Bar -->
+  <div class="w-full border-b border-outline-subtle bg-surface-muted px-4 py-2">
+    <div class="flex items-center justify-between gap-2">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle uppercase">State</span>
+      <div class="inline-flex items-center rounded-full border border-outline-subtle bg-surface p-0.5 gap-0.5" role="tablist" aria-label="Mobile detail state">
+        <button type="button" data-m-state="live" class="m-state-tab rounded-full bg-coral text-on-coral px-2 py-0.5 font-label text-label-sm">
+          <span data-design-text-token="label-sm">Live</span>
+        </button>
+        <button type="button" data-m-state="synced" class="m-state-tab rounded-full text-on-surface-muted px-2 py-0.5 font-label text-label-sm">
+          <span data-design-text-token="label-sm">Synced</span>
+        </button>
+        <button type="button" data-m-state="closed" class="m-state-tab rounded-full text-on-surface-muted px-2 py-0.5 font-label text-label-sm">
+          <span data-design-text-token="label-sm">Closed</span>
+        </button>
+        <button type="button" data-m-state="skeleton" class="m-state-tab rounded-full text-on-surface-muted px-2 py-0.5 font-label text-label-sm">
+          <span data-design-text-token="label-sm">Load</span>
+        </button>
+        <button type="button" data-m-state="error" class="m-state-tab rounded-full text-on-surface-muted px-2 py-0.5 font-label text-label-sm">
+          <span data-design-text-token="label-sm">Err</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contextual Mobile Header -->
+  <header class="w-full border-b border-outline-subtle bg-surface px-4 py-3 flex flex-col gap-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <a href="../harbor-queue-mobile/HarborQueueMobile.html" class="inline-flex items-center gap-1 text-on-surface-muted hover:text-on-surface font-label text-label-sm">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-sm">Queue</span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-success-container text-on-success-container px-2.5 py-0.5 font-label text-label-sm">
+          <span class="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">Live</span>
+        </span>
+        <button id="m-open-drawer-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-1 rounded-md border border-outline bg-surface text-on-surface px-3 py-1.5 font-label text-label-sm hover:bg-surface-muted">
+          <span class="material-symbols-outlined text-body-md text-on-surface-muted" aria-hidden="true">tune</span>
+          <span data-design-text-token="label-sm">Activity</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-coral-container font-bold">HS-1042</span>
+        <span id="m-header-status" class="rounded-full border border-coral/20 bg-coral-subtle text-on-coral-container px-2 py-0.5 font-label text-label-sm">OPEN</span>
+        <span id="m-header-priority" class="rounded-full border border-error/20 bg-error-container text-on-error-container px-2 py-0.5 font-label text-label-sm">HIGH</span>
+        <span class="rounded-full bg-error-container text-on-error-container px-2 py-0.5 font-label text-label-sm">Breached (-24m)</span>
+      </div>
+      <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">
+        SSO SAML assertion failing for EU warehouse team
+      </h1>
+    </div>
+  </header>
+
+  <!-- Main Mobile Content -->
+  <main class="flex-1 px-4 py-4 flex flex-col gap-3.5">
+
+    <!-- Inline Error Banner -->
+    <div id="m-error-banner" hidden role="alert" class="rounded-md border border-error/30 bg-error-container px-3.5 py-2.5 flex items-center justify-between gap-2 text-on-error-container">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-title-md text-error shrink-0" aria-hidden="true">error</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">Sync failed — draft saved locally.</span>
+      </div>
+      <button id="m-retry-btn" type="button" class="rounded-md border border-error/30 bg-surface px-2.5 py-1 font-label text-label-sm shrink-0">Retry</button>
+    </div>
+
+    <!-- Subtle Synced Indicator -->
+    <div id="m-synced-indicator" hidden class="rounded-md border border-success/30 bg-success-container px-3.5 py-2 flex items-center justify-between text-on-success-container">
+      <div class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-body-md text-success" aria-hidden="true">sync</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">New replies synced</span>
+      </div>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">2s ago</span>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div id="m-skeleton" hidden class="flex flex-col gap-3">
+      <div class="rounded-lg border border-outline-subtle bg-surface p-4 flex flex-col gap-2.5">
+        <div class="h-4 w-32 rounded bg-surface-muted animate-pulse"></div>
+        <div class="h-4 w-full rounded bg-surface-muted animate-pulse"></div>
+        <div class="h-4 w-3/4 rounded bg-surface-muted animate-pulse"></div>
+      </div>
+      <div class="rounded-lg border border-outline-subtle bg-surface p-4 flex flex-col gap-2.5">
+        <div class="h-4 w-28 rounded bg-surface-muted animate-pulse"></div>
+        <div class="h-4 w-5/6 rounded bg-surface-muted animate-pulse"></div>
+      </div>
+    </div>
+
+    <!-- Chronological Timeline -->
+    <section id="m-timeline" aria-label="Conversation timeline" class="flex flex-col gap-3.5">
+      <!-- Customer Reply + Single Attachment Row -->
+      <article class="rounded-xl border border-outline-subtle border-l-4 border-l-on-surface bg-surface shadow-[0_1px_2px_rgba(11,18,33,0.04),0_6px_18px_-6px_rgba(11,18,33,0.06)] overflow-hidden">
+        <div class="px-4 py-3 border-b border-outline-subtle bg-surface-subtle flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="h-7 w-7 rounded-full bg-on-surface text-surface flex items-center justify-center font-label text-label-sm font-bold shrink-0">
+              HL
+            </div>
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md font-bold text-on-surface">Henrik Lindqvist</span>
+              <span class="rounded-md border border-outline-subtle bg-surface px-2 py-0.5 font-mono text-mono-sm text-on-surface-muted">Customer</span>
+            </div>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle shrink-0">13:36 UTC</span>
+        </div>
+        <div class="p-4 flex flex-col gap-3">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface leading-relaxed">
+            Rotterdam operators are hitting <code class="font-mono text-mono-sm bg-surface-muted border border-outline-subtle px-1.5 py-0.5 rounded">SAML_ASSERTION_INVALID_AUDIENCE</code> after this morning&#39;s IdP cert rotation.
+          </p>
+          <div class="flex items-center justify-between gap-2 rounded-md border border-outline-subtle bg-surface-subtle px-3 py-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-body-lg text-coral shrink-0" aria-hidden="true">description</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface truncate">saml-assertion-trace.xml</span>
+            </div>
+            <button type="button" class="rounded-md border border-outline bg-surface px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-muted shrink-0">Download</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Staff-Only Internal Note (Slate-Ash security boundary card) -->
+      <article class="rounded-xl border border-on-surface-muted border-l-4 border-l-warning bg-on-surface-muted text-surface shadow-[0_4px_18px_-6px_rgba(51,65,85,0.28)] overflow-hidden">
+        <div class="px-4 py-3 border-b border-surface/15 bg-on-canvas/10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="h-7 w-7 rounded-full bg-surface/15 border border-surface/25 text-surface flex items-center justify-center font-label text-label-sm font-bold shrink-0">
+              ER
+            </div>
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md font-bold text-surface">Elena Rostova</span>
+              <span class="inline-flex items-center gap-1 rounded-md border border-warning-container/40 bg-warning-container/15 text-warning-container px-2 py-0.5 font-mono text-mono-sm font-bold tracking-wider uppercase">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">lock</span>
+                <span data-design-text-token="label-sm">INTERNAL ONLY</span>
+              </span>
+            </div>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-surface/75 shrink-0">13:44 UTC</span>
+        </div>
+        <div class="p-4">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-surface/95 leading-relaxed">
+            Okta metadata points EntityID to staging instead of <code class="font-mono text-mono-sm bg-surface/15 border border-surface/20 text-surface px-1.5 py-0.5 rounded">urn:harbor:company-a:prod</code>.
+          </p>
+        </div>
+      </article>
+
+      <!-- Agent Public Reply -->
+      <article class="rounded-xl border border-outline-subtle border-l-4 border-l-coral bg-surface shadow-[0_1px_2px_rgba(11,18,33,0.04),0_6px_18px_-6px_rgba(11,18,33,0.06)] overflow-hidden">
+        <div class="px-4 py-3 border-b border-outline-subtle bg-surface-subtle flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="h-7 w-7 rounded-full bg-coral text-on-coral flex items-center justify-center font-label text-label-sm font-bold shadow-sm shrink-0">
+              ER
+            </div>
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md font-bold text-on-surface">Elena Rostova</span>
+              <span class="inline-flex items-center gap-1.5 rounded-md border border-coral/35 bg-surface px-2 py-0.5 font-mono text-mono-sm font-bold text-coral">
+                <span class="h-1.5 w-1.5 rounded-full bg-coral"></span>
+                Support Agent
+              </span>
+            </div>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle shrink-0">13:48 UTC</span>
+        </div>
+        <div class="p-4">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface leading-relaxed">
+            Please update the Audience URI in Okta to <code class="font-mono text-mono-sm bg-surface-muted border border-outline-subtle px-1.5 py-0.5 rounded">urn:harbor:company-a:prod</code> and confirm a test sign-in.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Sticky Mobile Composer -->
+    <div id="m-composer" class="sticky bottom-3 rounded-xl border border-outline-subtle bg-surface shadow-[0_10px_30px_-8px_rgba(11,18,33,0.16),0_2px_6px_-2px_rgba(11,18,33,0.06)] overflow-hidden">
+      <!-- Composer Header -->
+      <div class="px-3.5 py-2.5 border-b border-outline-subtle bg-surface-subtle flex items-center justify-between gap-2">
+        <div class="inline-flex items-center rounded-full border border-outline-subtle bg-surface p-0.5 gap-1" role="tablist" aria-label="Reply mode">
+          <button id="m-mode-public" type="button" role="tab" aria-selected="true" class="rounded-full bg-coral text-on-coral px-3 py-1 font-label text-label-sm transition-colors">
+            <span>Public Reply</span>
+          </button>
+          <button id="m-mode-internal" type="button" role="tab" aria-selected="false" class="inline-flex items-center gap-1 rounded-full text-on-surface-muted hover:text-on-surface px-3 py-1 font-label text-label-sm transition-colors">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">lock</span>
+            <span>Internal Note</span>
+          </button>
+        </div>
+        <span id="m-visibility-pill" class="inline-flex items-center gap-1 rounded-md border border-outline-subtle bg-surface px-2 py-0.5 font-mono text-mono-sm text-on-surface-subtle shrink-0">
+          <span class="h-1.5 w-1.5 rounded-full bg-coral"></span>
+          <span>Customer</span>
+        </span>
+      </div>
+
+      <!-- Unified Textarea Well -->
+      <div class="p-3">
+        <div id="m-textarea-well" class="rounded-xl border border-outline bg-surface-subtle/60 transition-all focus-within:bg-surface focus-within:border-coral focus-within:ring-2 focus-within:ring-coral-container overflow-hidden">
+          <textarea id="m-textarea" rows="3" maxlength="2000" placeholder="Write a public reply to Henrik Lindqvist..." aria-label="Message composer" class="w-full resize-none bg-transparent px-3.5 pt-3 pb-2 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-coral-container leading-relaxed"></textarea>
+          <div class="px-3 py-2 border-t border-outline-subtle/70 bg-surface/60 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" aria-label="Attach file" class="rounded-md p-1.5 text-on-surface-subtle hover:text-on-surface hover:bg-surface-muted transition-colors">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">attach_file</span>
+              </button>
+              <span id="m-char-counter" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-subtle tabular-nums">0 / 2,000</span>
+            </div>
+            <button id="m-send-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-md bg-coral text-on-coral px-3.5 py-1.5 font-label text-label-lg hover:bg-coral-hover transition-colors">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">send</span>
+              <span id="m-send-label" data-design-text-token="label-lg">Send Reply</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Closed Locked Banner -->
+    <div id="m-closed-banner" hidden class="sticky bottom-3 rounded-lg border border-outline bg-surface-muted p-3.5 flex items-center gap-2.5">
+      <span class="material-symbols-outlined text-title-md text-on-surface-muted shrink-0" aria-hidden="true">lock</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Ticket is closed — replies and notes are disabled</span>
+    </div>
+
+  </main>
+
+  <!-- Collapsible Mobile Activity / Workflow Drawer -->
+  <div id="m-activity-drawer" hidden class="fixed inset-0 z-50 flex justify-end bg-on-surface/30">
+    <div class="w-80 bg-surface border-l border-outline-subtle h-full p-5 flex flex-col gap-5 overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-outline-subtle pb-3">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Activity &amp; Workflow</h2>
+        <button id="m-close-drawer-btn" type="button" aria-label="Close activity drawer" class="rounded-md p-1.5 text-on-surface-subtle hover:bg-surface-muted">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="rounded-xl border border-outline-subtle bg-surface-subtle/60 p-4 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between border-b border-outline-subtle pb-2.5">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-body-md text-on-surface-subtle" aria-hidden="true">tune</span>
+            <h3 class="font-title text-title-md font-bold text-on-surface">Workflow</h3>
+          </div>
+          <span class="inline-flex items-center gap-1 rounded-md border border-outline-subtle bg-surface px-2 py-0.5 font-mono text-mono-sm text-on-surface-muted">
+            <span class="material-symbols-outlined text-body-sm text-on-surface-subtle" aria-hidden="true">domain</span>
+            Company A
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="flex flex-col gap-1">
+            <span class="flex items-center gap-1.5 font-label text-label-sm text-on-surface-muted">
+              <span class="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true"></span>
+              <span>Status</span>
+            </span>
+            <select id="m-workflow-status" class="w-full rounded-md border border-outline bg-surface pl-2.5 pr-6 py-2 font-mono text-mono-sm font-bold text-on-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container">
+              <option value="OPEN" selected>OPEN</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="RESOLVED">RESOLVED</option>
+              <option value="CLOSED">CLOSED</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="flex items-center gap-1.5 font-label text-label-sm text-on-surface-muted">
+              <span class="h-1.5 w-1.5 rounded-full bg-error" aria-hidden="true"></span>
+              <span>Priority</span>
+            </span>
+            <select id="m-workflow-priority" class="w-full rounded-md border border-outline bg-surface pl-2.5 pr-6 py-2 font-mono text-mono-sm font-bold text-on-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container">
+              <option value="HIGH" selected>HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="LOW">LOW</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-on-surface-muted">Assignee</span>
+            <span class="font-mono text-mono-sm text-on-surface-subtle">Company A</span>
+          </div>
+          <div class="relative flex items-center">
+            <span class="pointer-events-none absolute left-2.5 h-6 w-6 rounded-full bg-coral text-on-coral flex items-center justify-center font-mono text-mono-sm font-bold">
+              ER
+            </span>
+            <select id="m-workflow-assignee" class="w-full rounded-md border border-outline bg-surface pl-10 pr-7 py-2 font-body text-body-sm font-bold text-on-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container">
+              <option value="Unassigned">Unassigned</option>
+              <option value="Elena Rostova" selected>Elena Rostova</option>
+              <option value="Marcus Vance">Marcus Vance</option>
+              <option value="Priya Nair">Priya Nair</option>
+            </select>
+          </div>
+        </label>
+      </div>
+
+      <div class="flex flex-col gap-3.5 border-t border-outline-subtle pt-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-body-md text-on-surface-subtle" aria-hidden="true">history</span>
+            <h3 class="font-title text-title-md font-bold text-on-surface">Audit Log</h3>
+          </div>
+          <span class="inline-flex items-center gap-1 rounded-md border border-outline-subtle bg-surface-subtle px-2 py-0.5 font-mono text-mono-sm text-on-surface-subtle">
+            <span class="h-1.5 w-1.5 rounded-full bg-success"></span>
+            Immutable
+          </span>
+        </div>
+
+        <ul id="m-audit-log-list" class="relative flex flex-col gap-3.5 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-px before:bg-outline-subtle">
+          <li class="relative pl-8 flex flex-col gap-1">
+            <span class="absolute left-0 top-0.5 h-6 w-6 rounded-full border border-outline bg-surface flex items-center justify-center shadow-sm">
+              <span class="h-2 w-2 rounded-full bg-coral"></span>
+            </span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm font-bold text-on-surface">Elena Rostova</span>
+              <span class="font-mono text-mono-sm text-on-surface-subtle">13:42 UTC</span>
+            </div>
+            <div class="rounded-md border border-outline-subtle bg-surface-subtle px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <span class="font-body text-body-sm text-on-surface-muted">Assignee</span>
+              <span class="font-mono text-mono-sm text-on-surface"><span class="text-on-surface-subtle line-through">Unassigned</span> → <span class="font-bold">Elena Rostova</span></span>
+            </div>
+          </li>
+          <li class="relative pl-8 flex flex-col gap-1">
+            <span class="absolute left-0 top-0.5 h-6 w-6 rounded-full border border-outline bg-surface flex items-center justify-center shadow-sm">
+              <span class="h-2 w-2 rounded-full bg-warning"></span>
+            </span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm font-bold text-on-surface">System SLA</span>
+              <span class="font-mono text-mono-sm text-on-surface-subtle">13:37 UTC</span>
+            </div>
+            <div class="rounded-md border border-outline-subtle bg-surface-subtle px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <span class="font-body text-body-sm text-on-surface-muted">Priority</span>
+              <span class="font-mono text-mono-sm text-on-surface"><span class="text-on-surface-subtle line-through">MEDIUM</span> → <span class="font-bold text-coral">HIGH</span></span>
+            </div>
+          </li>
+          <li class="relative pl-8 flex flex-col gap-1">
+            <span class="absolute left-0 top-0.5 h-6 w-6 rounded-full border border-outline bg-surface flex items-center justify-center shadow-sm">
+              <span class="h-2 w-2 rounded-full bg-on-surface-subtle"></span>
+            </span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm font-bold text-on-surface">Henrik Lindqvist</span>
+              <span class="font-mono text-mono-sm text-on-surface-subtle">13:36 UTC</span>
+            </div>
+            <div class="rounded-md border border-outline-subtle bg-surface-subtle px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <span class="font-body text-body-sm text-on-surface-muted">Status</span>
+              <span class="font-mono text-mono-sm text-on-surface"><span class="text-on-surface-subtle line-through">NEW</span> → <span class="font-bold">OPEN</span></span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var drawer = document.getElementById('m-activity-drawer');
+      var composer = document.getElementById('m-composer');
+      var closedBanner = document.getElementById('m-closed-banner');
+      var timeline = document.getElementById('m-timeline');
+      var skeleton = document.getElementById('m-skeleton');
+      var errBanner = document.getElementById('m-error-banner');
+      var syncedEl = document.getElementById('m-synced-indicator');
+      var textarea = document.getElementById('m-textarea');
+      var charCounter = document.getElementById('m-char-counter');
+      var modePublicBtn = document.getElementById('m-mode-public');
+      var modeInternalBtn = document.getElementById('m-mode-internal');
+      var visibilityPill = document.getElementById('m-visibility-pill');
+      var textareaWell = document.getElementById('m-textarea-well');
+      var sendBtn = document.getElementById('m-send-btn');
+      var sendLabel = document.getElementById('m-send-label');
+      var auditList = document.getElementById('m-audit-log-list');
+      var replyMode = 'public';
+
+      document.getElementById('m-open-drawer-btn').addEventListener('click', function () { drawer.hidden = false; });
+      document.getElementById('m-close-drawer-btn').addEventListener('click', function () { drawer.hidden = true; });
+
+      function setReplyMode(mode) {
+        replyMode = mode;
+        var isInternal = mode === 'internal';
+        modePublicBtn.setAttribute('aria-selected', String(!isInternal));
+        modeInternalBtn.setAttribute('aria-selected', String(isInternal));
+        if (isInternal) {
+          modePublicBtn.className = 'rounded-full text-on-surface-muted hover:text-on-surface px-3 py-1 font-label text-label-sm transition-colors';
+          modeInternalBtn.className = 'inline-flex items-center gap-1 rounded-full bg-on-surface-muted text-surface px-3 py-1 font-label text-label-sm transition-colors';
+          visibilityPill.className = 'inline-flex items-center gap-1 rounded-md border border-on-surface-muted/30 bg-on-surface-muted text-surface px-2 py-0.5 font-mono text-mono-sm shrink-0';
+          visibilityPill.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-warning-container"></span><span>Staff only</span>';
+          textareaWell.className = 'rounded-xl border border-on-surface-muted/40 bg-surface-muted/50 transition-all focus-within:bg-surface focus-within:border-on-surface-muted focus-within:ring-2 focus-within:ring-outline overflow-hidden';
+          textarea.placeholder = 'Write an internal staff note (hidden from customer)...';
+          sendLabel.textContent = 'Save Note';
+          sendBtn.className = 'inline-flex items-center justify-center gap-1.5 rounded-md bg-on-surface-muted text-surface px-3.5 py-1.5 font-label text-label-lg hover:bg-on-canvas transition-colors';
+        } else {
+          modePublicBtn.className = 'rounded-full bg-coral text-on-coral px-3 py-1 font-label text-label-sm transition-colors';
+          modeInternalBtn.className = 'inline-flex items-center gap-1 rounded-full text-on-surface-muted hover:text-on-surface px-3 py-1 font-label text-label-sm transition-colors';
+          visibilityPill.className = 'inline-flex items-center gap-1 rounded-md border border-outline-subtle bg-surface px-2 py-0.5 font-mono text-mono-sm text-on-surface-subtle shrink-0';
+          visibilityPill.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-coral"></span><span>Customer</span>';
+          textareaWell.className = 'rounded-xl border border-outline bg-surface-subtle/60 transition-all focus-within:bg-surface focus-within:border-coral focus-within:ring-2 focus-within:ring-coral-container overflow-hidden';
+          textarea.placeholder = 'Write a public reply to Henrik Lindqvist...';
+          sendLabel.textContent = 'Send Reply';
+          sendBtn.className = 'inline-flex items-center justify-center gap-1.5 rounded-md bg-coral text-on-coral px-3.5 py-1.5 font-label text-label-lg hover:bg-coral-hover transition-colors';
+        }
+      }
+
+      modePublicBtn.addEventListener('click', function () { setReplyMode('public'); });
+      modeInternalBtn.addEventListener('click', function () { setReplyMode('internal'); });
+
+      textarea.addEventListener('input', function () {
+        charCounter.textContent = textarea.value.length.toLocaleString() + ' / 2,000';
+      });
+
+      sendBtn.addEventListener('click', function () {
+        var text = textarea.value.trim();
+        if (!text) return;
+        var article = document.createElement('article');
+        if (replyMode === 'internal') {
+          article.className = 'rounded-xl border border-on-surface-muted border-l-4 border-l-warning bg-on-surface-muted text-surface shadow-[0_4px_18px_-6px_rgba(51,65,85,0.28)] overflow-hidden';
+          article.innerHTML =
+            '<div class="px-4 py-3 border-b border-surface/15 bg-on-canvas/10 flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+                '<div class="h-7 w-7 rounded-full bg-surface/15 border border-surface/25 text-surface flex items-center justify-center font-label text-label-sm font-bold shrink-0">ER</div>' +
+                '<div class="flex items-center gap-2 flex-wrap min-w-0">' +
+                  '<span class="font-title text-title-md font-bold text-surface">Elena Rostova</span>' +
+                  '<span class="inline-flex items-center gap-1 rounded-md border border-warning-container/40 bg-warning-container/15 text-warning-container px-2 py-0.5 font-mono text-mono-sm font-bold tracking-wider uppercase"><span class="material-symbols-outlined text-body-sm">lock</span><span>INTERNAL ONLY</span></span>' +
+                '</div>' +
+              '</div>' +
+              '<span class="font-mono text-mono-sm text-surface/75 shrink-0">Just now</span>' +
+            '</div>' +
+            '<div class="p-4"><p class="font-body text-body-md text-surface/95 leading-relaxed">' + text + '</p></div>';
+        } else {
+          article.className = 'rounded-xl border border-outline-subtle border-l-4 border-l-coral bg-surface shadow-[0_1px_2px_rgba(11,18,33,0.04),0_6px_18px_-6px_rgba(11,18,33,0.06)] overflow-hidden';
+          article.innerHTML =
+            '<div class="px-4 py-3 border-b border-outline-subtle bg-surface-subtle flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+                '<div class="h-7 w-7 rounded-full bg-coral text-on-coral flex items-center justify-center font-label text-label-sm font-bold shadow-sm shrink-0">ER</div>' +
+                '<div class="flex items-center gap-2 flex-wrap min-w-0">' +
+                  '<span class="font-title text-title-md font-bold text-on-surface">Elena Rostova</span>' +
+                  '<span class="inline-flex items-center gap-1.5 rounded-md border border-coral/35 bg-surface px-2 py-0.5 font-mono text-mono-sm font-bold text-coral"><span class="h-1.5 w-1.5 rounded-full bg-coral"></span>Support Agent</span>' +
+                '</div>' +
+              '</div>' +
+              '<span class="font-mono text-mono-sm text-on-surface-subtle shrink-0">Just now</span>' +
+            '</div>' +
+            '<div class="p-4"><p class="font-body text-body-md text-on-surface leading-relaxed">' + text + '</p></div>';
+        }
+        timeline.appendChild(article);
+        textarea.value = '';
+        charCounter.textContent = '0 / 2,000';
+      });
+
+      function prependMobileAudit(field, oldVal, newVal) {
+        var li = document.createElement('li');
+        li.className = 'relative pl-8 flex flex-col gap-1';
+        li.innerHTML =
+          '<span class="absolute left-0 top-0.5 h-6 w-6 rounded-full border border-outline bg-surface flex items-center justify-center shadow-sm">' +
+            '<span class="h-2 w-2 rounded-full bg-coral"></span>' +
+          '</span>' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="font-label text-label-sm font-bold text-on-surface">Elena Rostova</span>' +
+            '<span class="font-mono text-mono-sm text-on-surface-subtle">Just now</span>' +
+          '</div>' +
+          '<div class="rounded-md border border-outline-subtle bg-surface-subtle px-2.5 py-1.5 flex items-center justify-between gap-2">' +
+            '<span class="font-body text-body-sm text-on-surface-muted">' + field + '</span>' +
+            '<span class="font-mono text-mono-sm text-on-surface"><span class="text-on-surface-subtle line-through">' + oldVal + '</span> → <span class="font-bold">' + newVal + '</span></span>' +
+          '</div>';
+        auditList.insertBefore(li, auditList.firstChild);
+      }
+
+      var prevStatus = 'OPEN';
+      document.getElementById('m-workflow-status').addEventListener('change', function (e) {
+        var val = e.target.value;
+        document.getElementById('m-header-status').textContent = val;
+        composer.hidden = val === 'CLOSED';
+        closedBanner.hidden = val !== 'CLOSED';
+        prependMobileAudit('Status', prevStatus, val);
+        prevStatus = val;
+      });
+
+      var prevPriority = 'HIGH';
+      document.getElementById('m-workflow-priority').addEventListener('change', function (e) {
+        var val = e.target.value;
+        document.getElementById('m-header-priority').textContent = val;
+        prependMobileAudit('Priority', prevPriority, val);
+        prevPriority = val;
+      });
+
+      var prevAssignee = 'Elena Rostova';
+      document.getElementById('m-workflow-assignee').addEventListener('change', function (e) {
+        var val = e.target.value;
+        prependMobileAudit('Assignee', prevAssignee, val);
+        prevAssignee = val;
+      });
+
+      function setState(state) {
+        document.querySelectorAll('.m-state-tab').forEach(function (btn) {
+          var active = btn.getAttribute('data-m-state') === state;
+          btn.className = active
+            ? 'm-state-tab rounded-full bg-coral text-on-coral px-2 py-0.5 font-label text-label-sm'
+            : 'm-state-tab rounded-full text-on-surface-muted px-2 py-0.5 font-label text-label-sm';
+        });
+        errBanner.hidden = state !== 'error';
+        syncedEl.hidden = state !== 'synced';
+        skeleton.hidden = state !== 'skeleton';
+        timeline.hidden = state === 'skeleton';
+        composer.hidden = state === 'closed' || state === 'skeleton';
+        closedBanner.hidden = state !== 'closed';
+      }
+
+      document.querySelectorAll('.m-state-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () { setState(btn.getAttribute('data-m-state')); });
+      });
+      document.getElementById('m-retry-btn').addEventListener('click', function () { setState('synced'); });
+    })();
+  </script>
+
+
+</body></html>
