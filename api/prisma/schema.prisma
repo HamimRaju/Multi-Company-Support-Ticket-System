@@ -1,0 +1,156 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  AGENT
+  CUSTOMER
+}
+
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum MessageKind {
+  PUBLIC
+  INTERNAL
+}
+
+model Company {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  users         User[]
+  tickets       Ticket[]
+  messages      Message[]
+  attachments   Attachment[]
+  activityLogs  ActivityLog[]
+
+  @@map("companies")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  companyId    Int      @map("company_id")
+  // Display name (needed for DTO display names in later phases; not in the minimal field list).
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  company           Company       @relation(fields: [companyId], references: [id])
+  ticketsAsCustomer Ticket[]      @relation("TicketCustomer")
+  ticketsAsAssignee Ticket[]      @relation("TicketAssignee")
+  messages          Message[]
+  activityLogs      ActivityLog[]
+
+  @@unique([companyId, id])
+  @@index([companyId, role])
+  @@map("users")
+}
+
+model Ticket {
+  id                 Int          @id @default(autoincrement())
+  companyId          Int          @map("company_id")
+  customerId         Int          @map("customer_id")
+  assigneeId         Int?         @map("assignee_id")
+  title              String
+  description        String
+  priority           Priority
+  status             TicketStatus @default(OPEN)
+  firstResponseDueAt DateTime     @map("first_response_due_at")
+  firstRespondedAt   DateTime?    @map("first_responded_at")
+  createdAt          DateTime     @default(now()) @map("created_at")
+  updatedAt          DateTime     @updatedAt @map("updated_at")
+
+  company    Company     @relation(fields: [companyId], references: [id])
+  // Composite same-company FKs: a ticket can only reference users of its own company.
+  customer   User        @relation("TicketCustomer", fields: [companyId, customerId], references: [companyId, id])
+  assignee   User?       @relation("TicketAssignee", fields: [companyId, assigneeId], references: [companyId, id])
+  messages   Message[]
+  attachment Attachment?
+  activityLogs ActivityLog[]
+
+  @@unique([companyId, id])
+  @@index([companyId, status])
+  @@index([companyId, priority])
+  @@index([companyId, assigneeId])
+  @@index([companyId, customerId])
+  @@index([companyId, createdAt, id])
+  @@map("tickets")
+}
+
+model Message {
+  id        Int         @id @default(autoincrement())
+  companyId Int         @map("company_id")
+  ticketId  Int         @map("ticket_id")
+  authorId  Int         @map("author_id")
+  body      String
+  kind      MessageKind
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+  ticket  Ticket  @relation(fields: [companyId, ticketId], references: [companyId, id])
+  author  User    @relation(fields: [companyId, authorId], references: [companyId, id])
+
+  @@index([companyId, ticketId, createdAt])
+  @@map("messages")
+}
+
+model Attachment {
+  id           Int      @id @default(autoincrement())
+  companyId    Int      @map("company_id")
+  ticketId     Int      @unique @map("ticket_id")
+  safeName     String   @map("safe_name")
+  contentType  String   @map("content_type")
+  size         Int
+  // Private bytes stored in PostgreSQL; never served from a public path.
+  bytes        Bytes
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+  ticket  Ticket  @relation(fields: [companyId, ticketId], references: [companyId, id])
+
+  @@unique([companyId, ticketId])
+  @@index([companyId, ticketId])
+  @@map("attachments")
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  companyId Int      @map("company_id")
+  ticketId  Int      @map("ticket_id")
+  actorId   Int      @map("actor_id")
+  field     String
+  oldValue  String?  @map("old_value")
+  newValue  String?  @map("new_value")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+  ticket  Ticket  @relation(fields: [companyId, ticketId], references: [companyId, id])
+  actor   User    @relation(fields: [companyId, actorId], references: [companyId, id])
+
+  @@index([companyId, ticketId, createdAt])
+  @@map("activity_logs")
+}
