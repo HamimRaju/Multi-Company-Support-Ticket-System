@@ -92,5 +92,21 @@ Test logins (demo only): `admin@company-a.harbor.test`, `agent@company-a.harbor.
 | Responsive notes (375/768/1440) | No new overflow fixes required this phase. Layouts from Prompt 4 already guard the breakpoints: queue table `min-w-[820px]` inside `overflow-x-auto` (scrolls inside its card at 375px instead of blowing out the page), detail controls wrap, customer/agents forms stack below `sm`/`lg`, shell nav wraps full-width under the header on mobile, composer/inputs use ≥44px targets. Verified by build + class review + prod curl smoke — **not** a pixel-level device pass (no browser tooling in this environment); manual 375/768/1440 visual check remains a Prompt 6 deploy-smoke item. |
 | Known warnings | pg `client.query` deprecation warning still emitted during `$queryRaw` in interactive tx (Prompt 3 note) — all lock/race tests pass against it; investigate adapter config in Prompt 6 hardening. ExperimentalWarning for VM Modules is expected with the e2e flag. |
 
-## Next
-- Prompt 6 (Deploy & README) — only on approval.
+## Prompt 6 — Deploy Sequence, Smoke Test, README & Submission Prep (done locally; hosted deploy pending user accounts)
+| Item | Actual result |
+|---|---|
+| Pre-flight | Prompt 5 re-verified before deploy work: build ✅, e2e 13/13 ✅, unit 3/3 ✅. |
+| Hygiene | No `.env` tracked (gitignore verified), `ticket-assessment-kit/` untracked (reference-only, contains private links), staged-content scan found no secret/key patterns, no upload dumps in repo (attachments are DB bytea). |
+| Deploy sequence (executed locally on fresh `support_smoke`) | `createdb support_smoke` → `prisma migrate deploy` ✅ (1 migration, never dev/reset) → `prisma db seed` ✅ (2 companies/7 users) → API `start:prod` with smoke DATABASE_URL ✅ `/health` ok → web `npm run build` ✅ + `start` ✅. Smoke DB dropped afterwards; `support_dev` untouched (2/7/0). Root `docker-compose.yml` added (Postgres 17 only). Hosted steps/envs documented in README “Deployment (exact order)”. |
+| Smoke results (actual, local prod-like) | HTTP script **18/18 PASS**: ADMIN/AGENT/CUSTOMER logins, upload+byte-identical download, cross-company 404, other-customer 404, cross-company download 404, list filter/pagination, note REST redaction, CLOSED walk + reply 409, all 4 web routes 200. Socket script **6/6 PASS**: subscribes, public reply live to customer without refresh, staff-updated to agent eyebrows, customer zero note events. Responsive 375/768/1440 visual pass **not** device-verified (no browser tooling here) — construction is responsive; manual check on live demo remains (README checklist). |
+| Commits | 7 meaningful local commits created (scaffold → db/auth/seed → tickets → realtime → web → tests → docs), plus this final docs commit. Nothing pushed (no remote configured); no secrets committed. |
+| README | Covers setup/migrate/seed commands, test credentials, schema + composite tenant integrity, SLA priority-change/reopen/attachment assumptions, realtime design + two-browser steps, actual test/smoke results, deployment order, known gaps (bonus email not implemented, pg warning, single-instance sockets, manual viewport check). |
+
+### Remaining manual actions for the submitter (cannot be done from here — no hosting accounts/credentials)
+1. Create hosted PostgreSQL; set API env (`DATABASE_URL` direct, long-random `JWT_SECRET`, `PORT`, `APP_ORIGIN=https://<web>`); run `prisma migrate deploy` then one-off `prisma db seed`.
+2. Deploy API (`npm run build && npm run start:prod`, WSS-capable single instance) and Web (`NEXT_PUBLIC_API_URL=https://<api>` set **before** build).
+3. Run the incognito smoke checklist on the live URLs incl. a manual 375/768/1440 viewport pass.
+4. `git push` this repo to your provider; submit **both** repo + live-demo links via the invitation channel (never a private/kit link); keep the demo online until the interview.
+
+## Final status
+- Prompts 0–6 complete as far as executable in this environment. Open items are only the hosted deployment + manual viewport/push/submit steps above, and the optional bonus email queue.
