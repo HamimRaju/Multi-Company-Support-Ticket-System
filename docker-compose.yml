@@ -1,0 +1,21 @@
+# Local PostgreSQL only (api/web run on the host or your PaaS). Never used for tests:
+# tests bind to the isolated support_test database (see api/test/e2e-setup-env.ts).
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: support
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-PASSWORD}
+      POSTGRES_DB: support_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - harbor-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U support -d support_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  harbor-pgdata:
