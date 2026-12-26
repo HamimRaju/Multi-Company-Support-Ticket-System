@@ -59,7 +59,9 @@ function MessageCard({ message, attachmentRow }: { message: Message; attachmentR
       <article className="overflow-hidden rounded-xl border border-on-surface-muted border-l-4 border-l-warning bg-on-surface-muted text-surface shadow-[0_4px_18px_-6px_rgba(51,65,85,0.28)]">
         <div className="flex items-center justify-between gap-3 border-b border-surface/15 bg-on-canvas/10 px-5 py-3.5">
           <div className="flex items-center gap-3">
-            <Avatar name={message.authorDisplayName} tone="warning" />
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-surface/25 bg-surface/15 font-label text-label-sm font-bold text-surface" aria-hidden="true">
+              {initials(message.authorDisplayName)}
+            </span>
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-title text-title-md font-bold text-surface">{message.authorDisplayName}</span>
               <span className="inline-flex items-center gap-1 rounded-md border border-warning-container/40 bg-warning-container/15 px-2.5 py-0.5 font-mono text-mono-sm font-bold tracking-wider text-warning-container uppercase">
@@ -86,7 +88,9 @@ function MessageCard({ message, attachmentRow }: { message: Message; attachmentR
     >
       <div className="flex items-center justify-between gap-3 border-b border-outline-subtle bg-surface-subtle px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <Avatar name={message.authorDisplayName} tone={isAgent ? "coral" : "navy"} />
+          <span className={cx("inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-label text-label-sm font-bold", isAgent ? "bg-coral text-on-coral shadow-sm" : "bg-on-canvas text-surface")} aria-hidden="true">
+            {initials(message.authorDisplayName)}
+          </span>
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="font-title text-title-md font-bold text-on-surface">{message.authorDisplayName}</span>
             {isAgent ? (
@@ -111,6 +115,120 @@ function MessageCard({ message, attachmentRow }: { message: Message; attachmentR
   );
 }
 
+const STATUS_DOT: Record<TicketStatus, string> = {
+  OPEN: "bg-coral",
+  IN_PROGRESS: "bg-warning",
+  RESOLVED: "bg-success",
+  CLOSED: "bg-on-surface-subtle",
+};
+const STATUS_TITLE: Record<TicketStatus, string> = {
+  OPEN: "Open",
+  IN_PROGRESS: "In Progress",
+  RESOLVED: "Resolved",
+  CLOSED: "Closed",
+};
+
+function PriorityBarsIcon({ priority }: { priority: Priority }) {
+  const bars =
+    priority === "HIGH"
+      ? ["bg-error", "bg-error", "bg-error"]
+      : priority === "MEDIUM"
+        ? ["bg-warning", "bg-warning", "bg-outline-subtle"]
+        : ["bg-on-surface-subtle", "bg-outline-subtle", "bg-outline-subtle"];
+  return (
+    <span className="inline-flex h-3 items-end gap-1" aria-hidden="true">
+      <span className={cx("h-1.5 w-[2.5px] rounded-full", bars[0])} />
+      <span className={cx("h-2.5 w-[2.5px] rounded-full", bars[1])} />
+      <span className={cx("h-3 w-[2.5px] rounded-full", bars[2])} />
+    </span>
+  );
+}
+
+const AVATAR_TONES = ["bg-coral text-on-coral", "bg-on-canvas text-surface", "bg-on-surface-muted text-surface"];
+
+/** Stitch custom dropdown (button + popover menu) used by the workflow rail. */
+function WorkflowDropdown({
+  label,
+  rightLabel,
+  display,
+  open,
+  onToggle,
+  onClose,
+  disabled,
+  children,
+}: {
+  label: string;
+  rightLabel?: string;
+  display: React.ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="relative flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-label text-label-sm text-on-surface-muted">{label}</span>
+        {rightLabel ? <span className="font-mono text-mono-sm text-on-surface-subtle">{rightLabel}</span> : null}
+      </div>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={onToggle}
+        className="flex w-full items-center justify-between gap-2 rounded-lg border border-outline bg-surface-subtle px-3 py-2 transition-all focus:border-coral focus:bg-surface focus:ring-2 focus:ring-coral-container focus:outline-none enabled:hover:border-on-surface-subtle enabled:hover:bg-surface disabled:opacity-50"
+      >
+        {display}
+        <span className="material-symbols-outlined text-body-md text-on-surface-subtle" aria-hidden="true">expand_more</span>
+      </button>
+      {open ? (
+        <>
+          <button type="button" aria-hidden="true" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-30 cursor-default" />
+          <div role="listbox" className="absolute top-full right-0 left-0 z-40 mt-1.5 flex flex-col gap-0.5 rounded-xl border border-outline-subtle bg-surface p-1.5 shadow-[0_12px_32px_-8px_rgba(11,18,33,0.16)]">
+            {children}
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function MenuItem({
+  active,
+  disabled,
+  onSelect,
+  children,
+}: {
+  active?: boolean;
+  disabled?: boolean;
+  onSelect: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="option"
+      aria-selected={!!active}
+      disabled={disabled}
+      onClick={onSelect}
+      className={cx(
+        "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 font-label text-label-sm font-bold transition-colors",
+        active ? "bg-coral-subtle/45 text-on-surface" : "text-on-surface hover:bg-surface-muted",
+        disabled && "cursor-not-allowed text-on-surface-muted opacity-50 hover:bg-transparent",
+      )}
+    >
+      {children}
+      {active ? (
+        <span className="material-symbols-outlined text-body-md text-coral" aria-hidden="true">check</span>
+      ) : (
+        <span className="w-5" aria-hidden="true" />
+      )}
+    </button>
+  );
+}
+
 /** Stitch ticket detail: title bar, conversation cards + sticky composer, workflow/audit rail. */
 export default function TicketDetail({ id }: { id: string }) {
   const ticketId = Number(id);
@@ -129,6 +247,7 @@ export default function TicketDetail({ id }: { id: string }) {
   const [sending, setSending] = useState(false);
   const [showRail, setShowRail] = useState(true);
   const [socketDenied, setSocketDenied] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [syncedAt, setSyncedAt] = useState<string | null>(null);
   const live = useSocketConnected();
 
@@ -444,51 +563,117 @@ export default function TicketDetail({ id }: { id: string }) {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-sm text-on-surface-muted">Status</span>
-                  <select
-                    value={ticket.status}
-                    disabled={closed || !nextStatus}
-                    onChange={(e) => void runAction(() => patchStatus(ticketId, e.target.value))}
-                    className={selectCls}
-                    aria-label="Change status"
-                  >
-                    <option value={ticket.status}>{ticket.status.replace("_", " ")}</option>
-                    {nextStatus ? <option value={nextStatus}>{nextStatus.replace("_", " ")}</option> : null}
-                  </select>
-                </label>
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-sm text-on-surface-muted">Priority</span>
-                  <select
-                    value={ticket.priority}
-                    onChange={(e) => void runAction(() => patchPriority(ticketId, e.target.value))}
-                    className={selectCls}
-                    aria-label="Change priority"
-                  >
-                    {(["HIGH", "MEDIUM", "LOW"] as Priority[]).map((p) => (
-                      <option key={p} value={p}>{p}</option>
-                    ))}
-                  </select>
-                </label>
+                <WorkflowDropdown
+                  label="Status"
+                  open={openMenu === "status"}
+                  onToggle={() => setOpenMenu(openMenu === "status" ? null : "status")}
+                  onClose={() => setOpenMenu(null)}
+                  disabled={closed || !nextStatus}
+                  display={
+                    <span className="inline-flex items-center gap-2 font-label text-label-sm font-bold text-on-surface">
+                      <span className={cx("h-2 w-2 rounded-full", STATUS_DOT[ticket.status])} />
+                      {STATUS_TITLE[ticket.status]}
+                    </span>
+                  }
+                >
+                  {(Object.keys(STATUS_TITLE) as TicketStatus[]).map((s) => {
+                    const allowed = s === ticket.status || s === nextStatus;
+                    return (
+                      <MenuItem
+                        key={s}
+                        active={s === ticket.status}
+                        disabled={!allowed}
+                        onSelect={() => { setOpenMenu(null); if (allowed && s !== ticket.status) void runAction(() => patchStatus(ticketId, s)); }}
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <span className={cx("h-2 w-2 rounded-full", STATUS_DOT[s])} />
+                          {STATUS_TITLE[s]}
+                          {!allowed ? <span className="font-body text-body-sm font-normal text-on-surface-subtle">(forward only)</span> : null}
+                        </span>
+                      </MenuItem>
+                    );
+                  })}
+                </WorkflowDropdown>
+
+                <WorkflowDropdown
+                  label="Priority"
+                  open={openMenu === "priority"}
+                  onToggle={() => setOpenMenu(openMenu === "priority" ? null : "priority")}
+                  onClose={() => setOpenMenu(null)}
+                  display={
+                    <span className={cx("inline-flex items-center gap-2 font-label text-label-sm font-bold", ticket.priority === "HIGH" ? "text-error" : ticket.priority === "MEDIUM" ? "text-warning" : "text-on-surface")}>
+                      <PriorityBarsIcon priority={ticket.priority} />
+                      {STATUS_TITLE[ticket.status] === ticket.priority ? ticket.priority : ticket.priority.charAt(0) + ticket.priority.slice(1).toLowerCase()}
+                    </span>
+                  }
+                >
+                  {(["HIGH", "MEDIUM", "LOW"] as Priority[]).map((p) => (
+                    <MenuItem
+                      key={p}
+                      active={p === ticket.priority}
+                      onSelect={() => { setOpenMenu(null); if (p !== ticket.priority) void runAction(() => patchPriority(ticketId, p)); }}
+                    >
+                      <span className={cx("inline-flex items-center gap-2", p === "HIGH" ? "text-error" : p === "MEDIUM" ? "text-warning" : "text-on-surface-muted")}>
+                        <PriorityBarsIcon priority={p} />
+                        {p.charAt(0) + p.slice(1).toLowerCase()}
+                      </span>
+                    </MenuItem>
+                  ))}
+                </WorkflowDropdown>
               </div>
 
-              <label className="flex flex-col gap-1.5">
-                <span className="flex items-center justify-between gap-2">
-                  <span className="font-label text-label-sm text-on-surface-muted">Assignee</span>
-                  {companyName ? <span className="font-mono text-mono-sm text-on-surface-subtle">{companyName}</span> : null}
-                </span>
-                <select
-                  value={ticket.assigneeId ?? ""}
-                  onChange={(e) => void runAction(() => patchAssignee(ticketId, e.target.value ? Number(e.target.value) : null))}
-                  className={selectCls}
-                  aria-label="Change assignee"
+              <WorkflowDropdown
+                label="Assignee"
+                rightLabel={companyName || undefined}
+                open={openMenu === "assignee"}
+                onToggle={() => setOpenMenu(openMenu === "assignee" ? null : "assignee")}
+                onClose={() => setOpenMenu(null)}
+                display={
+                  ticket.assigneeDisplayName && ticket.assigneeId != null ? (
+                    <span className="inline-flex min-w-0 items-center gap-2.5">
+                      <span className={cx("inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-mono-sm font-bold", AVATAR_TONES[Math.abs(agents.findIndex((a) => a.id === ticket.assigneeId)) % AVATAR_TONES.length] ?? AVATAR_TONES[0])}>
+                        {initials(ticket.assigneeDisplayName)}
+                      </span>
+                      <span className="truncate font-body text-body-md font-bold text-on-surface">{ticket.assigneeDisplayName}</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex min-w-0 items-center gap-2.5">
+                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-dashed border-outline bg-surface-muted font-mono text-mono-sm font-bold text-on-surface-subtle">—</span>
+                      <span className="truncate font-body text-body-md font-bold text-on-surface-muted">Unassigned</span>
+                    </span>
+                  )
+                }
+              >
+                <MenuItem
+                  active={ticket.assigneeId == null}
+                  onSelect={() => { setOpenMenu(null); if (ticket.assigneeId != null) void runAction(() => patchAssignee(ticketId, null)); }}
                 >
-                  <option value="">Unassigned — No owner</option>
-                  {agents.filter((a) => a.active).map((a) => (
-                    <option key={a.id} value={a.id}>{a.name} · Agent</option>
-                  ))}
-                </select>
-              </label>
+                  <span className="inline-flex items-center gap-2.5">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-dashed border-outline bg-surface-muted font-mono text-mono-sm font-bold text-on-surface-subtle">—</span>
+                    <span className="flex flex-col text-left">
+                      <span className="font-body text-body-sm font-bold text-on-surface-muted">Unassigned</span>
+                      <span className="font-mono text-mono-sm text-on-surface-subtle">No owner</span>
+                    </span>
+                  </span>
+                </MenuItem>
+                {agents.filter((a) => a.active).map((a, i) => (
+                  <MenuItem
+                    key={a.id}
+                    active={ticket.assigneeId === a.id}
+                    onSelect={() => { setOpenMenu(null); if (ticket.assigneeId !== a.id) void runAction(() => patchAssignee(ticketId, a.id)); }}
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <span className={cx("inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-mono-sm font-bold", AVATAR_TONES[i % AVATAR_TONES.length])}>
+                        {initials(a.name)}
+                      </span>
+                      <span className="flex flex-col text-left">
+                        <span className="font-body text-body-sm font-bold text-on-surface">{a.name}</span>
+                        <span className="font-mono text-mono-sm text-on-surface-subtle">Agent</span>
+                      </span>
+                    </span>
+                  </MenuItem>
+                ))}
+              </WorkflowDropdown>
 
               <dl className="flex flex-col gap-2 border-t border-outline-subtle pt-3 text-body-sm">
                 <div className="flex items-center justify-between gap-3">

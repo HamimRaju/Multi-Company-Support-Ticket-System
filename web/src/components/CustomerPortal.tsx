@@ -16,11 +16,12 @@ import {
   Avatar,
   ErrorBanner,
   Icon,
+  PriorityBars,
   PriorityPill,
   SlaPill,
   StatusBadge,
 } from "@/components/ui";
-import { cx, formatDateTime, formatFileSize, formatTime } from "@/lib/utils";
+import { cx, formatDateTime, formatDurationShort, formatFileSize, formatTime } from "@/lib/utils";
 import type { Message, Priority, Ticket, TicketStatus } from "@/lib/types";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -28,6 +29,61 @@ const ALLOWED_EXT = [".pdf", ".png", ".jpg", ".jpeg"];
 
 const inputCls =
   "w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-coral focus:ring-2 focus:ring-coral-container focus:outline-none";
+
+/** Stitch customer status badge (renderStatusBadge): tinted pill with state icon. */
+function CustomerStatusBadge({ status }: { status: Ticket["status"] }) {
+  if (status === "OPEN") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-coral/30 bg-coral-subtle/40 px-2.5 py-0.5 font-label text-label-sm font-bold text-coral">
+        <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />Open
+      </span>
+    );
+  }
+  if (status === "IN_PROGRESS") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-warning/35 bg-warning-container/45 px-2.5 py-0.5 font-label text-label-sm font-bold text-on-warning-container">
+        <span className="material-symbols-outlined text-body-sm text-warning" aria-hidden="true">timelapse</span>In Progress
+      </span>
+    );
+  }
+  if (status === "RESOLVED") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success-container/50 px-2.5 py-0.5 font-label text-label-sm font-bold text-on-success-container">
+        <span className="material-symbols-outlined text-body-sm text-success" aria-hidden="true">check_circle</span>Resolved
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-outline-subtle bg-surface-muted px-2.5 py-0.5 font-label text-label-sm font-bold text-on-surface-subtle">
+      <span className="material-symbols-outlined text-body-sm" aria-hidden="true">lock</span>Closed
+    </span>
+  );
+}
+
+/** Stitch customer SLA chip (renderSlaChip): warning chip when urgent, muted check otherwise. */
+function CustomerSlaChip({ ticket }: { ticket: Ticket }) {
+  if (ticket.slaState === "MET") {
+    return (
+      <span className="inline-flex items-center gap-1 font-mono text-mono-sm text-on-surface-subtle">
+        <span className="material-symbols-outlined text-body-sm text-success" aria-hidden="true">check_circle</span>
+        SLA: Met
+      </span>
+    );
+  }
+  const dueIn = new Date(ticket.firstResponseDueAt).getTime() - Date.now();
+  const text =
+    ticket.slaState === "LATE"
+      ? `Breached (-${formatDurationShort(-dueIn)})`
+      : dueIn > 0
+        ? `Due in ${formatDurationShort(dueIn)}`
+        : "Due now";
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md border border-warning/30 bg-warning-container/45 px-2 py-0.5 font-mono text-mono-sm font-bold text-on-warning-container">
+      <span className="material-symbols-outlined text-body-sm text-warning" aria-hidden="true">schedule</span>
+      {text}
+    </span>
+  );
+}
 
 /** Stitch customer portal: ticket list card + conversation pane; create-ticket modal; mobile list→detail views. */
 export default function CustomerPortal() {
@@ -255,28 +311,31 @@ export default function CustomerPortal() {
                   onClick={() => selectTicket(t.id)}
                   aria-pressed={active}
                   className={cx(
-                    "rounded-lg border p-3.5 text-left transition-colors duration-state-change focus-visible:ring-2 focus-visible:ring-coral focus-visible:outline-none",
-                    active ? "border-coral/40 bg-coral-subtle/50" : "border-outline-subtle bg-surface hover:border-outline",
+                    "flex w-full flex-col gap-2.5 rounded-xl border p-4 text-left transition-all duration-state-change focus-visible:ring-2 focus-visible:ring-coral focus-visible:outline-none",
+                    active
+                      ? "border-coral/40 border-l-4 border-l-coral bg-surface shadow-[0_2px_10px_rgba(212,58,44,0.08)]"
+                      : "border-outline-subtle bg-surface hover:border-outline hover:shadow-[0_2px_8px_rgba(11,18,33,0.05)]",
                   )}
                 >
-                  <span className="flex items-start justify-between gap-3">
-                    <span className="min-w-0">
-                      <span className="block truncate font-body text-body-md font-bold text-on-surface">{t.title}</span>
-                      <span className="mt-0.5 block font-mono text-mono-sm text-on-surface-subtle">
-                        #{t.id} · Updated {formatTime(t.updatedAt)}
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2">
+                      <span className="inline-flex items-center rounded-md border border-outline-subtle bg-surface-subtle px-2 py-0.5 font-mono text-mono-sm">
+                        <span className="text-on-surface-subtle">#</span>
+                        <span className="font-bold text-on-surface">{t.id}</span>
                       </span>
+                      <PriorityBars priority={t.priority} />
                     </span>
-                    <StatusBadge status={t.status} />
+                    <CustomerStatusBadge status={t.status} />
                   </span>
-                  <span className="mt-2.5 flex flex-wrap items-center gap-2">
-                    <PriorityPill priority={t.priority} />
-                    <SlaPill ticket={t} />
-                    {t.attachment ? (
-                      <span className="inline-flex items-center gap-1 text-body-sm text-on-surface-subtle">
-                        <span className="material-symbols-outlined text-body-sm" aria-hidden="true">attach_file</span>
-                        {t.attachment.safeName}
-                      </span>
-                    ) : null}
+                  <span className="line-clamp-2 font-title text-title-md leading-snug font-bold text-on-surface">{t.title}</span>
+                  <span className="flex items-center justify-between gap-2 border-t border-outline-subtle/60 pt-1">
+                    <CustomerSlaChip ticket={t} />
+                    <span className="inline-flex items-center gap-1 font-mono text-mono-sm text-on-surface-subtle">
+                      {formatTime(t.updatedAt)}
+                      {active ? (
+                        <span className="material-symbols-outlined text-body-md text-coral" aria-hidden="true">chevron_right</span>
+                      ) : null}
+                    </span>
                   </span>
                 </button>
               );
@@ -317,8 +376,11 @@ export default function CustomerPortal() {
                   <span className="inline-flex items-center rounded-md border border-outline-subtle bg-surface-subtle px-2 py-0.5 font-mono text-mono-sm">
                     <span className="text-on-surface-subtle">#</span><span className="font-bold text-on-surface">{detail.id}</span>
                   </span>
-                  <StatusBadge status={detail.status} />
-                  <PriorityPill priority={detail.priority} />
+                  <CustomerStatusBadge status={detail.status} />
+                  <span className={cx("inline-flex items-center gap-1 font-mono text-mono-sm font-bold", detail.priority === "HIGH" ? "text-error" : detail.priority === "MEDIUM" ? "text-warning" : "text-on-surface-muted")}>
+                    <span className={cx("h-1.5 w-1.5 rounded-full", detail.priority === "HIGH" ? "bg-error" : detail.priority === "MEDIUM" ? "bg-warning" : "bg-on-surface-subtle")} aria-hidden="true" />
+                    {detail.priority}
+                  </span>
                 </div>
                 <SlaPill ticket={detail} />
               </div>

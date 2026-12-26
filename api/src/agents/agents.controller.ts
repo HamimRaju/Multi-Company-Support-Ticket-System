@@ -32,6 +32,12 @@ export class AgentsController {
     return this.agents.list(user.companyId);
   }
 
+  @Get('workload')
+  @Roles('ADMIN', 'AGENT')
+  workload(@CurrentUserDecorator() user: CurrentUser) {
+    return this.agents.workload(user.companyId);
+  }
+
   @Post()
   @Roles('ADMIN')
   create(@CurrentUserDecorator() user: CurrentUser, @Body() dto: CreateAgentDto) {

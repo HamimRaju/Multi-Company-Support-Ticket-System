@@ -7,19 +7,19 @@ import {
   Avatar,
   ErrorBanner,
   Icon,
-  PriorityPill,
+  PriorityLabel,
   selectCls,
-  SlaPill,
+  SlaText,
   StatusBadge,
 } from "@/components/ui";
-import { cx, formatDateTime } from "@/lib/utils";
+import { cx, formatDateTime, formatTime } from "@/lib/utils";
 import type { Agent, Priority, Ticket, TicketStatus } from "@/lib/types";
 
+// Exact Stitch sort menu (values map to API allowlist: priority:asc = enum ordinal HIGH→LOW).
 const SORTS = [
   { value: "updatedAt:desc", label: "Sort: Updated (Newest)" },
-  { value: "createdAt:desc", label: "Sort: Created (Newest)" },
-  { value: "createdAt:asc", label: "Sort: Created (Oldest)" },
-  { value: "updatedAt:asc", label: "Sort: Updated (Oldest)" },
+  { value: "firstResponseDueAt:asc", label: "Sort: SLA Due (Soonest)" },
+  { value: "priority:asc", label: "Sort: Priority (Highest)" },
 ];
 
 function pageWindow(page: number, pages: number): number[] {
@@ -73,6 +73,9 @@ export default function TicketQueue() {
 
   const pages = Math.max(1, Math.ceil(total / limit));
   const breached = tickets.filter((t) => t.slaState === "LATE").length;
+  const dueSoon = tickets.filter(
+    (t) => t.slaState === "AWAITING_FIRST_RESPONSE" && new Date(t.firstResponseDueAt).getTime() - Date.now() <= 3600_000,
+  ).length;
   const unassigned = tickets.filter((t) => !t.assigneeId).length;
   const from = total === 0 ? 0 : (page - 1) * limit + 1;
   const to = Math.min(total, page * limit);
@@ -153,6 +156,11 @@ export default function TicketQueue() {
               {breached} SLA breached (this page)
             </span>
             <span className="text-outline" aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1.5 font-label text-label-sm font-bold text-warning tabular-nums">
+              <span className="h-1.5 w-1.5 rounded-full bg-warning" aria-hidden="true" />
+              {dueSoon} due soon (this page)
+            </span>
+            <span className="text-outline" aria-hidden="true">·</span>
             <span className="font-label text-label-sm text-on-surface-subtle tabular-nums">{unassigned} unassigned (this page)</span>
           </div>
           <span className="text-body-sm text-on-surface-subtle">Click any row to open ticket detail</span>
@@ -188,17 +196,29 @@ export default function TicketQueue() {
             ) : (
               <tbody className="divide-y divide-outline-subtle bg-surface">
                 {tickets.map((t) => (
-                  <tr key={t.id} onClick={() => router.push(`/tickets/${t.id}`)} className="cursor-pointer transition-colors duration-state-change hover:bg-coral-subtle/40">
-                    <td className="px-5 py-4 font-mono text-mono-sm font-bold whitespace-nowrap text-on-coral-container">#{t.id}</td>
-                    <td className="px-4 py-4">
-                      <span className="block font-body text-body-md font-bold text-on-surface">{t.title}</span>
-                      <span className="block text-body-sm text-on-surface-subtle">{t.customerDisplayName}</span>
+                  <tr key={t.id} onClick={() => router.push(`/tickets/${t.id}`)} className="group cursor-pointer transition-colors duration-state-change hover:bg-coral-subtle/40">
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <span className="inline-flex items-center font-mono text-mono-sm tracking-tight tabular-nums">
+                        <span className="text-on-surface-subtle transition-colors group-hover:text-coral/70">#</span>
+                        <span className="font-bold text-on-surface transition-colors group-hover:text-coral">{t.id}</span>
+                      </span>
                     </td>
-                    <td className="px-4 py-4"><PriorityPill priority={t.priority} /></td>
-                    <td className="px-4 py-4"><StatusBadge status={t.status} /></td>
-                    <td className="px-4 py-4 whitespace-nowrap"><Avatar name={t.assigneeDisplayName} size="sm" /></td>
-                    <td className="px-4 py-4 whitespace-nowrap"><SlaPill ticket={t} /></td>
-                    <td className="px-5 py-4 text-right whitespace-nowrap text-body-sm text-on-surface-subtle">{formatDateTime(t.updatedAt)}</td>
+                    <td className="max-w-md px-4 py-4">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-body text-body-md font-bold text-on-surface transition-colors group-hover:text-coral">{t.title}</span>
+                        <span className="font-mono text-mono-sm text-on-surface-subtle">SLA Target: {formatDateTime(t.firstResponseDueAt)}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-4 whitespace-nowrap"><PriorityLabel priority={t.priority} /></td>
+                    <td className="px-4 py-4 whitespace-nowrap"><StatusBadge status={t.status} variant="table" /></td>
+                    <td className="px-4 py-4 whitespace-nowrap"><Avatar name={t.assigneeDisplayName} tone="navy" size="sm" /></td>
+                    <td className="px-4 py-4 whitespace-nowrap"><SlaText ticket={t} /></td>
+                    <td className="px-5 py-4 text-right whitespace-nowrap">
+                      <span className="inline-flex items-center justify-end gap-2">
+                        <span className="font-body text-body-sm text-on-surface-subtle tabular-nums">{formatTime(t.updatedAt)}</span>
+                        <span className="material-symbols-outlined text-body-md text-coral opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden="true">arrow_forward</span>
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -280,21 +300,26 @@ export default function TicketQueue() {
             <article
               key={t.id}
               onClick={() => router.push(`/tickets/${t.id}`)}
-              className="card-shadow cursor-pointer rounded-xl border border-outline-subtle bg-surface p-4"
+              className="card-shadow flex cursor-pointer flex-col gap-3 rounded-xl border border-outline-subtle bg-surface p-4 transition-colors hover:border-coral/40"
             >
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="font-body text-body-md font-bold text-on-surface">{t.title}</h2>
-                <span className="font-mono text-mono-sm font-bold whitespace-nowrap text-on-coral-container">#{t.id}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center font-mono text-mono-sm tracking-tight tabular-nums">
+                  <span className="text-on-surface-subtle">#</span>
+                  <span className="font-bold text-on-surface">{t.id}</span>
+                </span>
+                <div className="flex items-center gap-2.5">
+                  <PriorityLabel priority={t.priority} />
+                  <StatusBadge status={t.status} variant="table" />
+                </div>
               </div>
-              <p className="mt-0.5 text-body-sm text-on-surface-subtle">{t.customerDisplayName}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <StatusBadge status={t.status} />
-                <PriorityPill priority={t.priority} />
-                <SlaPill ticket={t} />
+              <h2 className="font-body text-body-md font-bold text-on-surface">{t.title}</h2>
+              <div className="flex items-center justify-between gap-2 border-t border-outline-subtle pt-2">
+                <Avatar name={t.assigneeDisplayName} tone="navy" size="sm" />
+                <SlaText ticket={t} />
               </div>
-              <div className="mt-3 flex items-center justify-between text-body-sm text-on-surface-subtle">
-                <Avatar name={t.assigneeDisplayName} size="sm" />
-                <span>{formatDateTime(t.updatedAt)}</span>
+              <div className="flex items-center justify-between font-body text-body-sm text-on-surface-subtle">
+                <span className="font-mono text-mono-sm">SLA Target: {formatDateTime(t.firstResponseDueAt)}</span>
+                <span className="tabular-nums">{formatTime(t.updatedAt)}</span>
               </div>
             </article>
           ))

@@ -305,7 +305,7 @@ export class TicketsService {
     const page = dto.page ?? 1;
     const limit = dto.limit ?? 20;
     const [field, dir] = (dto.sort ?? 'createdAt:desc').split(':') as [
-      'createdAt' | 'updatedAt',
+      'createdAt' | 'updatedAt' | 'firstResponseDueAt' | 'priority',
       'asc' | 'desc',
     ];
     const where = {

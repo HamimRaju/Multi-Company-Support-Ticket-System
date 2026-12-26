@@ -7,6 +7,9 @@ export const SORT_OPTIONS = [
   'createdAt:desc',
   'updatedAt:asc',
   'updatedAt:desc',
+  // Stitch queue sorts: SLA due soonest + priority highest-first (enum ordinal HIGH,MEDIUM,LOW).
+  'firstResponseDueAt:asc',
+  'priority:asc',
 ] as const;
 export type TicketSort = (typeof SORT_OPTIONS)[number];
 

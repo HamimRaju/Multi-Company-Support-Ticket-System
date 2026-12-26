@@ -34,6 +34,22 @@ export class AgentsService {
     return agents.map(toSafeUser);
   }
 
+  /** Real open-ticket workload per agent (own company only) for the roster UI. */
+  async workload(companyId: number) {
+    const grouped = await this.prisma.ticket.groupBy({
+      by: ['assigneeId'],
+      where: {
+        companyId,
+        assigneeId: { not: null },
+        status: { in: ['OPEN', 'IN_PROGRESS'] },
+      },
+      _count: { _all: true },
+    });
+    return grouped
+      .filter((g) => g.assigneeId !== null)
+      .map((g) => ({ agentId: g.assigneeId as number, openTickets: g._count._all }));
+  }
+
   async create(companyId: number, dto: CreateAgentDto) {
     try {
       const agent = await this.prisma.user.create({

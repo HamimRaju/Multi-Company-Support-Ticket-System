@@ -114,5 +114,12 @@ Test logins (demo only): `admin@company-a.harbor.test`, `agent@company-a.harbor.
 - Fidelity deviations (deliberate, backend-driven): no fake notifications/KPIs, no staff “New Ticket” button (customers create), JWT pill instead of mock “SSO”, no Workload column (no per-agent API), activity log shows real recent tickets, company names/IDs from API instead of mock data.
 - Verification: `npm run build` ✅ EXIT 0 (twice; first prod-server smoke hit a pre-existing `next dev` on :3000 sharing `.next` — left untouched, smoke rerun on :3101: all routes 200, Stitch login markers present). User should restart their :3000 dev server to clear the stale prod `.next` it now shares.
 
+## Exact-clone pass (10 Stitch files audited template-by-template)
+- Queue: exact Stitch sort menu (Updated / SLA Due soonest / Priority highest — API allowlist extended with `firstResponseDueAt:asc` + `priority:asc`), icon-style priority, table-variant status badges, dashed `person_off` unassigned avatar, mono SLA countdown text (`SlaText` incl. pulsing breached dot), subject subline `SLA Target: …`, hover arrow on Updated, due-soon summary pill, exact mobile card template (id+priority/status row, assignee|SLA divider, SLA-target/updated footer).
+- Detail: Stitch custom dropdowns for Status/Priority/Assignee (dot/bar/avatar menu items with checks; invalid forward-only statuses disabled), fixed message avatars (initials circles; removed duplicated name rendering).
+- Customer: exact Stitch list-item template (id chip, priority-bars chip, tinted status pill with icons, SLA chip, chevron on active, coral left-border active card) and detail-header status/priority treatment.
+- Agents: real Workload column (bar + `{n} open`, coral≥6/warning≥3/success) from new scoped `GET /agents/workload` endpoint; toolbar chip restored to real open-assigned total.
+- Verification: api build ✅ + e2e 13/13 ✅ · web build ✅ · smoke on :3102/:4000 all routes 200, workload endpoint live, SLA sort 200. (Preview/state toggle strips in the Stitch files are design-inspection scaffolding and were intentionally not cloned into the real app.)
+
 ## Final status
 - Prompts 0–6 complete as far as executable in this environment. Open items are only the hosted deployment + manual viewport/push/submit steps above, and the optional bonus email queue.

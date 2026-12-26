@@ -5,6 +5,7 @@ import {
   ApiError,
   createAgent,
   fetchMyCompany,
+  fetchWorkload,
   listAgents,
   listTickets,
   patchAgent,
@@ -19,6 +20,7 @@ const modalInputCls =
 /** Stitch agents admin: roster pills + search, table card, Add/Confirm modals, collapsible activity log. */
 export default function AgentsAdmin() {
   const [agents, setAgents] = useState<Agent[]>([]);
+  const [workload, setWorkload] = useState<Map<number, number>>(new Map());
   const [company, setCompany] = useState<Company | null>(null);
   const [recent, setRecent] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,12 +43,14 @@ export default function AgentsAdmin() {
     setLoading(true);
     setError(null);
     try {
-      const [agentList, myCompany, recentTickets] = await Promise.all([
+      const [agentList, myCompany, recentTickets, workloadRows] = await Promise.all([
         listAgents(),
         fetchMyCompany(),
         listTickets({ page: 1, limit: 5, sort: "updatedAt:desc" }),
+        fetchWorkload().catch(() => [] as { agentId: number; openTickets: number }[]),
       ]);
       setAgents(agentList);
+      setWorkload(new Map(workloadRows.map((w) => [w.agentId, w.openTickets])));
       setCompany(myCompany);
       setRecent(recentTickets.data);
     } catch (err) {
@@ -159,7 +163,7 @@ export default function AgentsAdmin() {
             </div>
             <span className="hidden items-center gap-1.5 rounded-md border border-outline-subtle bg-surface px-2.5 py-1 font-mono text-mono-sm text-on-surface-muted sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />
-              {counts.active} active agent{counts.active === 1 ? "" : "s"}
+              {[...workload.values()].reduce((a, b) => a + b, 0)} open tickets assigned
             </span>
           </div>
           <div className="relative w-full sm:w-64">
@@ -213,7 +217,7 @@ export default function AgentsAdmin() {
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-outline-subtle bg-surface-subtle/80">
-                  {["Agent", "Email", "Role", "Status", "Actions"].map((h, i) => (
+                  {["Agent", "Email", "Role", "Status", "Workload", "Actions"].map((h, i) => (
                     <th key={h} scope="col" className={cx("px-5 py-3 font-mono text-mono-sm font-bold tracking-wider text-on-surface-subtle uppercase", i === 4 && "text-right")}>
                       {h}
                     </th>
@@ -234,6 +238,19 @@ export default function AgentsAdmin() {
                       <span className={cx("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-label text-label-sm font-bold", agent.active ? "bg-success-container text-on-success-container" : "bg-surface-muted text-on-surface-subtle")}>
                         <span className={cx("h-1.5 w-1.5 rounded-full", agent.active ? "bg-success" : "bg-on-surface-subtle")} aria-hidden="true" />
                         {agent.active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 whitespace-nowrap">
+                      <span className="inline-flex items-center gap-2">
+                        <span className="h-1.5 w-24 overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
+                          <span
+                            className={cx("block h-full rounded-full", (workload.get(agent.id) ?? 0) >= 6 ? "bg-coral" : (workload.get(agent.id) ?? 0) >= 3 ? "bg-warning" : "bg-success")}
+                            style={{ width: `${Math.min(100, Math.round(((workload.get(agent.id) ?? 0) / 10) * 100))}%` }}
+                          />
+                        </span>
+                        <span className="w-14 font-mono text-mono-sm font-bold text-on-surface tabular-nums">
+                          {workload.get(agent.id) ?? 0} open
+                        </span>
                       </span>
                     </td>
                     <td className="px-5 py-3.5 text-right">

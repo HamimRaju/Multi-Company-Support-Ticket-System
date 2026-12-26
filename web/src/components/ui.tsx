@@ -64,12 +64,94 @@ const STATUS_STYLES: Record<TicketStatus, { cls: string; dot: string; label: str
   CLOSED: { cls: "border-outline-subtle bg-surface-muted text-on-surface-muted", dot: "bg-on-surface-subtle", label: "CLOSED" },
 };
 
-export function StatusBadge({ status, className }: { status: TicketStatus; className?: string }) {
+export function StatusBadge({
+  status,
+  className,
+  variant = "pill",
+}: {
+  status: TicketStatus;
+  className?: string;
+  /** "table" = Stitch queue-row badge (surface/outline, rounded-md); "pill" = detail-header style. */
+  variant?: "pill" | "table";
+}) {
   const s = STATUS_STYLES[status];
+  if (variant === "table") {
+    const tableCls =
+      status === "RESOLVED" || status === "CLOSED"
+        ? "border-outline-subtle bg-surface-subtle text-on-surface-muted"
+        : "border-outline bg-surface text-on-surface";
+    return (
+      <span className={cx("inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 font-label text-label-sm", tableCls, className)}>
+        <span className={cx("h-1.5 w-1.5 rounded-full", s.dot)} />
+        {s.label}
+      </span>
+    );
+  }
   return (
     <span className={cx("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-label text-label-sm", s.cls, className)}>
       <span className={cx("h-1.5 w-1.5 rounded-full", s.dot)} />
       {s.label}
+    </span>
+  );
+}
+
+/** Stitch priority bars chip (customer list): 3 rising bars, filled per level. */
+export function PriorityBars({ priority }: { priority: Priority }) {
+  const bars =
+    priority === "HIGH"
+      ? ["bg-error", "bg-error", "bg-error"]
+      : priority === "MEDIUM"
+        ? ["bg-warning", "bg-warning", "bg-outline-subtle"]
+        : ["bg-on-surface-subtle", "bg-outline-subtle", "bg-outline-subtle"];
+  const txt = priority === "HIGH" ? "text-error" : priority === "MEDIUM" ? "text-warning" : "text-on-surface-muted";
+  const label = priority === "HIGH" ? "High" : priority === "MEDIUM" ? "Medium" : "Low";
+  return (
+    <span className={cx("inline-flex items-center gap-1.5 rounded-md border border-outline-subtle bg-surface px-2 py-0.5 font-label text-label-sm font-bold", txt)}>
+      <span className="inline-flex h-3 items-end gap-[2px]" aria-hidden="true">
+        <span className={cx("h-1.5 w-[2.5px] rounded-full", bars[0])} />
+        <span className={cx("h-2.5 w-[2.5px] rounded-full", bars[1])} />
+        <span className={cx("h-3 w-[2.5px] rounded-full", bars[2])} />
+      </span>
+      {label}
+    </span>
+  );
+}
+
+/** Stitch queue SLA cell: mono countdown text with state icons (no pill background). */
+export function SlaText({ ticket }: { ticket: Ticket }) {
+  const due = new Date(ticket.firstResponseDueAt).getTime();
+  const remainingSec = Math.floor((due - Date.now()) / 1000);
+  const title = `UTC Target: ${new Date(ticket.firstResponseDueAt).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  if (ticket.slaState === "MET") {
+    return (
+      <span title={title} className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface-muted tabular-nums">
+        <span className="material-symbols-outlined text-body-md text-success" aria-hidden="true">check_circle</span>Met
+      </span>
+    );
+  }
+  if (ticket.slaState === "LATE") {
+    return (
+      <span title={title} className="inline-flex items-center gap-1.5 font-mono text-mono-sm font-bold text-error tabular-nums">
+        <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-error opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-error" />
+        </span>
+        Breached -{formatDurationShort(Date.now() - due)}
+      </span>
+    );
+  }
+  if (remainingSec <= 3600) {
+    return (
+      <span title={title} className="inline-flex items-center gap-1.5 font-mono text-mono-sm font-bold text-warning tabular-nums">
+        <span className="material-symbols-outlined text-body-md text-warning" aria-hidden="true">timer</span>
+        Due {remainingSec > 0 ? formatDurationShort(remainingSec * 1000) : "now"}
+      </span>
+    );
+  }
+  return (
+    <span title={title} className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface-muted tabular-nums">
+      <span className="material-symbols-outlined text-body-md text-success" aria-hidden="true">schedule</span>
+      {formatDurationShort(remainingSec * 1000)}
     </span>
   );
 }
@@ -121,8 +203,20 @@ export function SlaPill({ ticket }: { ticket: Ticket }) {
 export function SlaBadge({ ticket }: { ticket: Ticket }) {
   return <SlaPill ticket={ticket} />;
 }
+/** Stitch queue priority: bold colored icon + label (no pill background). */
 export function PriorityLabel({ priority }: { priority: Priority }) {
-  return <PriorityPill priority={priority} />;
+  const meta =
+    priority === "HIGH"
+      ? { icon: "keyboard_double_arrow_up", cls: "font-bold text-error" }
+      : priority === "MEDIUM"
+        ? { icon: "drag_handle", cls: "font-bold text-warning" }
+        : { icon: "keyboard_arrow_down", cls: "text-on-surface-subtle" };
+  return (
+    <span className={cx("inline-flex items-center gap-1.5 font-label text-label-sm", meta.cls)}>
+      <span className="material-symbols-outlined text-body-md" aria-hidden="true">{meta.icon}</span>
+      {priority}
+    </span>
+  );
 }
 
 export function Avatar({
@@ -136,11 +230,11 @@ export function Avatar({
 }) {
   if (!name) {
     return (
-      <span className="inline-flex items-center gap-2 text-on-surface-subtle">
-        <span className={cx("inline-flex items-center justify-center rounded-full bg-surface-muted font-mono font-bold text-on-surface-subtle", size === "sm" ? "h-6 w-6 text-mono-sm" : "h-8 w-8 text-label-sm")}>
-          —
+      <span className="inline-flex items-center gap-2">
+        <span className={cx("inline-flex shrink-0 items-center justify-center rounded-full border border-dashed border-outline bg-surface-subtle text-on-surface-subtle", size === "sm" ? "h-6 w-6" : "h-8 w-8")} aria-hidden="true">
+          <span className="material-symbols-outlined text-body-sm">person_off</span>
         </span>
-        Unassigned
+        <span className="font-body text-body-sm text-on-surface-subtle italic">Unassigned</span>
       </span>
     );
   }

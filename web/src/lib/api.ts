@@ -172,6 +172,8 @@ export async function downloadAttachment(ticketId: number, safeName: string) {
 }
 
 export const listAgents = () => request<Agent[]>("/agents");
+export const fetchWorkload = () =>
+  request<{ agentId: number; openTickets: number }[]>("/agents/workload");
 export const createAgent = (input: { name: string; email: string; password: string }) =>
   request<Agent>("/agents", { method: "POST", body: JSON.stringify(input) });
 export const patchAgent = (id: number, patch: { active?: boolean }) =>
