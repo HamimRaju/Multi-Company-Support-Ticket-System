@@ -3,6 +3,7 @@ import * as argon2 from 'argon2';
 import { Pool } from 'pg';
 import { PrismaClient } from '../src/generated/prisma/client';
 import type { Role } from '../src/generated/prisma/enums';
+import { buildPgPoolConfig } from '../src/prisma/database-pool';
 
 /**
  * Idempotent fictional seed: 2 companies, ADMIN/AGENT/CUSTOMER test logins in each,
@@ -34,7 +35,7 @@ const SEED: Record<string, SeedUser[]> = {
 async function main() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error('DATABASE_URL is not set');
-  const pool = new Pool({ connectionString });
+  const pool = new Pool(buildPgPoolConfig(connectionString));
   const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
   const passwordHash = await argon2.hash(DEMO_PASSWORD);
 

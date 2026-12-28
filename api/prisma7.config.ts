@@ -2,6 +2,9 @@
 // npm install --save-dev prisma dotenv
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
+import { toSecureDatabaseUrl } from "./src/prisma/database-pool";
+
+const databaseUrl = process.env["DATABASE_URL"];
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -10,7 +13,9 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Remote (Supabase) URLs get sslmode=verify-full + sslrootcert pointing at
+    // ../prod-ca-2021.crt; local URLs are passed through unchanged.
+    url: databaseUrl ? toSecureDatabaseUrl(databaseUrl) : databaseUrl,
     // Local migrate-dev shadow DB (empty, disposable). Override with SHADOW_DATABASE_URL when hosted.
     shadowDatabaseUrl:
       process.env["SHADOW_DATABASE_URL"] ?? "postgresql://hamimraju@localhost:5432/support_shadow",

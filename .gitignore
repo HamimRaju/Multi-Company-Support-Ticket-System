@@ -19,3 +19,6 @@ api/src/generated/
 
 # Reference-only kit (contains private links; keep out of the public repo)
 ticket-assessment-kit/
+
+# Supabase CA certificate (local trust anchor; not committed)
+prod-ca-2021.crt
