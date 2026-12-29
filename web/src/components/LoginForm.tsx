@@ -68,12 +68,12 @@ export default function LoginForm() {
     };
   }, [router]);
 
-  async function submit(e?: React.FormEvent, override?: { email: string; password: string }) {
+  async function submit(e?: React.FormEvent) {
     e?.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      const user = await login(override?.email ?? email, override?.password ?? password);
+      const user = await login(email, password);
       router.replace(user.role === "CUSTOMER" ? "/my-tickets" : "/tickets");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Sign-in failed. Check the API is running and try again.");
@@ -84,11 +84,13 @@ export default function LoginForm() {
     }
   }
 
+  // Selecting a demo account only prefills the (still editable) form fields.
+  // Authentication happens solely via the Sign In button / form submission.
   function pick(account: TestAccount) {
     setSelected(account);
     setEmail(account.email);
     setPassword(DEMO_PASSWORD);
-    void submit(undefined, { email: account.email, password: DEMO_PASSWORD });
+    setError(null);
   }
 
   const fieldsetCls =
@@ -194,7 +196,7 @@ export default function LoginForm() {
                 </span>
               </div>
               <p className="text-body-md text-on-surface-subtle">
-                Use your company credentials or select a test role on the left to test.
+                Use your company credentials, or select a demo account on the left to prefill the form — then click Sign in.
               </p>
             </div>
 
