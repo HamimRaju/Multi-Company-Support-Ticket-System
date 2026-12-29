@@ -47,17 +47,38 @@ export function resolveDatabaseCaCertPath(): string | null {
   return null;
 }
 
+function missingCertError(): Error {
+  return new Error(
+    `${CA_CERT_FILENAME} not found. Place the Supabase CA certificate at the ` +
+      `project root (../${CA_CERT_FILENAME} relative to api/) or set ` +
+      `DATABASE_SSL_ROOT_CERT to its absolute path. Refusing to connect to a ` +
+      `remote database without verified TLS.`,
+  );
+}
+
 function readCaCert(): string {
   const certPath = resolveDatabaseCaCertPath();
   if (!certPath || !existsSync(certPath)) {
+    throw missingCertError();
+  }
+  let ca: string;
+  try {
+    ca = readFileSync(certPath, 'utf8');
+  } catch {
+    // Unreadable (e.g. permissions): fail closed, never fall back to no TLS.
     throw new Error(
-      `${CA_CERT_FILENAME} not found. Place the Supabase CA certificate at the ` +
-        `project root (../${CA_CERT_FILENAME} relative to api/) or set ` +
-        `DATABASE_SSL_ROOT_CERT to its absolute path. Refusing to connect to a ` +
-        `remote database without verified TLS.`,
+      `${CA_CERT_FILENAME} at DATABASE_SSL_ROOT_CERT is not readable. ` +
+        `Refusing to connect to a remote database without verified TLS.`,
     );
   }
-  return readFileSync(certPath, 'utf8');
+  if (!ca.includes('-----BEGIN CERTIFICATE-----')) {
+    throw new Error(
+      `${CA_CERT_FILENAME} at DATABASE_SSL_ROOT_CERT is not a valid PEM ` +
+        `certificate. Refusing to connect to a remote database without ` +
+        `verified TLS.`,
+    );
+  }
+  return ca;
 }
 
 function parseDatabaseUrl(connectionString: string): URL {
@@ -113,20 +134,32 @@ export function buildPgPoolConfig(connectionString: string): PoolConfig {
  * going through node-postgres. Remote URLs get `sslmode=verify-full` plus
  * `sslrootcert` pointing at the resolved CA certificate; local URLs are
  * returned unchanged.
+ *
+ * By default (`requireCaCert: true`) this fails closed when the certificate
+ * is missing — the right behaviour for commands that actually connect
+ * (`migrate deploy/status`, `db seed`, ...). Pass `requireCaCert: false`
+ * only for commands that never open a database connection (e.g.
+ * `prisma generate` during a hosted build, where a runtime-only secret file
+ * such as Render's `/etc/secrets/prod-ca-2021.crt` does not exist yet): the
+ * URL is still built with `verify-full` + `sslrootcert` whenever a cert path
+ * resolves (e.g. from `DATABASE_SSL_ROOT_CERT`), but no file is read and its
+ * existence is not required, because `generate` does not connect.
  */
-export function toSecureDatabaseUrl(connectionString: string): string {
+export function toSecureDatabaseUrl(
+  connectionString: string,
+  options: { requireCaCert?: boolean } = {},
+): string {
+  const requireCaCert = options.requireCaCert ?? true;
   const url = parseDatabaseUrl(connectionString);
   if (isLocalHost(url.hostname)) {
     return connectionString;
   }
   const certPath = resolveDatabaseCaCertPath();
-  if (!certPath || !existsSync(certPath)) {
-    throw new Error(
-      `${CA_CERT_FILENAME} not found. Place the Supabase CA certificate at the ` +
-        `project root (../${CA_CERT_FILENAME} relative to api/) or set ` +
-        `DATABASE_SSL_ROOT_CERT to its absolute path. Refusing to connect to a ` +
-        `remote database without verified TLS.`,
-    );
+  if (!certPath || (requireCaCert && !existsSync(certPath))) {
+    if (requireCaCert) throw missingCertError();
+    // Non-connecting command (e.g. `prisma generate`): never read or require
+    // the certificate. The URL returned here is not used to connect.
+    return connectionString;
   }
   url.searchParams.set('sslmode', 'verify-full');
   url.searchParams.set('sslrootcert', certPath);

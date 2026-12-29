@@ -6,6 +6,20 @@ import { toSecureDatabaseUrl } from "./src/prisma/database-pool";
 
 const databaseUrl = process.env["DATABASE_URL"];
 
+// Prisma loads this config for every CLI command, including ones that never
+// connect to a database (`generate`, `validate`, `format`). Those must not
+// require the CA certificate file to exist: on Render the certificate is a
+// runtime-only Secret File (/etc/secrets/prod-ca-2021.crt), so it is absent
+// during the build phase when `prisma generate` runs. For such commands we
+// skip the existence check (the datasource URL is not used to connect).
+// Every other command (migrate, db seed, studio, ...) defaults to strict:
+// the certificate must exist or config loading fails closed.
+const NON_CONNECTING_COMMANDS = new Set(["generate", "validate", "format"]);
+const cliCommand = process.argv
+  .slice(2)
+  .find((arg) => !arg.startsWith("-"));
+const requireCaCert = !(cliCommand && NON_CONNECTING_COMMANDS.has(cliCommand));
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
@@ -14,8 +28,11 @@ export default defineConfig({
   },
   datasource: {
     // Remote (Supabase) URLs get sslmode=verify-full + sslrootcert pointing at
-    // ../prod-ca-2021.crt; local URLs are passed through unchanged.
-    url: databaseUrl ? toSecureDatabaseUrl(databaseUrl) : databaseUrl,
+    // the CA certificate (DATABASE_SSL_ROOT_CERT or ../prod-ca-2021.crt);
+    // local URLs are passed through unchanged.
+    url: databaseUrl
+      ? toSecureDatabaseUrl(databaseUrl, { requireCaCert })
+      : databaseUrl,
     // Local migrate-dev shadow DB (empty, disposable). Override with SHADOW_DATABASE_URL when hosted.
     shadowDatabaseUrl:
       process.env["SHADOW_DATABASE_URL"] ?? "postgresql://hamimraju@localhost:5432/support_shadow",
