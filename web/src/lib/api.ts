@@ -9,8 +9,27 @@ import type {
   TicketListParams,
 } from "./types";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+// Strip trailing slashes: a NEXT_PUBLIC_API_URL copied with a trailing "/"
+// would otherwise produce "//auth/login", which Nest answers with 404.
+export const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000"
+).replace(/\/+$/, "");
+
+// Bound every request so a sleeping/unreachable API (e.g. a free-tier host
+// cold-starting) fails with an error instead of hanging forever with the
+// submit button stuck in its disabled "busy" state.
+const REQUEST_TIMEOUT_MS = 60_000;
+
+function timeoutSignal(init: RequestInit): { signal: AbortSignal; clear: () => void } {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const callerSignal = init.signal;
+  if (callerSignal) {
+    if (callerSignal.aborted) controller.abort(callerSignal.reason);
+    else callerSignal.addEventListener("abort", () => controller.abort(callerSignal.reason), { once: true });
+  }
+  return { signal: controller.signal, clear: () => clearTimeout(timer) };
+}
 
 const TOKEN_KEY = "harbor-token";
 const USER_KEY = "harbor-user";
@@ -56,13 +75,22 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const isForm = init.body instanceof FormData;
   if (!isForm && init.body) headers.set("Content-Type", "application/json");
   let response: Response;
+  const timeout = timeoutSignal(init);
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
-  } catch {
+    response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers, signal: timeout.signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new ApiError(
+        0,
+        "The API took too long to respond. It may be waking up — please try again in a moment.",
+      );
+    }
     throw new ApiError(
       0,
       `Cannot reach the API at ${API_BASE_URL}. Is the Nest server running?`,
     );
+  } finally {
+    timeout.clear();
   }
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
@@ -154,12 +182,16 @@ export const postNote = (id: number, body: string) =>
 export async function downloadAttachment(ticketId: number, safeName: string) {
   const token = getToken();
   let response: Response;
+  const timeout = timeoutSignal({});
   try {
     response = await fetch(`${API_BASE_URL}/tickets/${ticketId}/attachment`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
+      signal: timeout.signal,
     });
   } catch {
     throw new ApiError(0, "Cannot reach the API to download the attachment.");
+  } finally {
+    timeout.clear();
   }
   if (!response.ok) throw new ApiError(response.status, "Attachment not available");
   const blob = await response.blob();

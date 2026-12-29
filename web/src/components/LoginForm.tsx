@@ -77,6 +77,9 @@ export default function LoginForm() {
       router.replace(user.role === "CUSTOMER" ? "/my-tickets" : "/tickets");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Sign-in failed. Check the API is running and try again.");
+    } finally {
+      // Always re-enable the button: if navigation fails or bounces back to
+      // /login, the form must not stay permanently disabled.
       setBusy(false);
     }
   }
