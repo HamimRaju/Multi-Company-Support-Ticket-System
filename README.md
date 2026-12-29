@@ -3,6 +3,23 @@
 Next.js (`web/`) + NestJS (`api/`) + PostgreSQL (Prisma 7 migrations), TypeScript both sides.
 Single API instance for the demo; no Redis. Live Socket.IO updates and the wired frontend are included (see Real-time below).
 
+**Live deployment:** frontend https://multi-company-ticket-support.vercel.app · backend https://multi-company-support-ticket-system.onrender.com (`GET /health` → `{"status":"ok"}`)
+
+## Folder structure
+
+```
+api/                         NestJS backend
+  prisma/                    schema.prisma, migrations/, seed.ts (users), seed-demo-data.ts (fictional tickets)
+  src/auth|agents|companies|tickets|realtime|health|prisma/
+  test/                      isolated-DB e2e suite (support_test only)
+web/                         Next.js frontend
+  src/app/(auth)/login, src/app/(app)/{tickets,my-tickets,agents}
+  src/components/            AppShell, LoginForm, TicketQueue, TicketDetail, CustomerPortal, AgentsAdmin, ui
+  src/lib/                   api.ts (REST + token store), socket.ts, types.ts, utils.ts
+docs/                        FINAL_PROJECT_AUDIT.md, FINAL_SUBMISSION_REPORT.md, COMPANY_ASSIGNMENT_AUDIT.md
+docker-compose.yml           local PostgreSQL 17 only (api/web run on the host)
+```
+
 ## Local setup
 
 Prerequisites: Node 24, PostgreSQL 17 (Homebrew `brew install postgresql@17 && brew services start postgresql@17`,
@@ -32,6 +49,30 @@ Password for every seeded account: `HarborDemo123!`
 |---|---|---|---|
 | A | admin@company-a.harbor.test | agent@company-a.harbor.test | customer@company-a.harbor.test (+ customer2@…) |
 | B | admin@company-b.harbor.test | agent@company-b.harbor.test | customer@company-b.harbor.test |
+
+On the login page, picking a quick test account (either company, any role, incl. Company A's second customer) **only prefills** the email/password fields — authentication happens only when you click **Sign in**. Company A and Company B accounts are fully isolated: use them to verify cross-company `404`s (see Real-time steps below).
+
+### Demo data (fictional tickets)
+
+After `prisma db seed` has created the users above, seed the realistic demo dataset — 14 fictional tickets for Company A/B with public conversations, staff-only internal notes, and activity history:
+
+```sh
+cd api && npm run db:seed:demo     # tsx prisma/seed-demo-data.ts — insert-only & idempotent by (companyId, title)
+```
+
+It never touches users/companies/passwords and skips tickets that already exist, so re-runs are safe. **Never run seeds/migrations against an unexpected database** — the e2e suite additionally hard-refuses any database whose name does not end in `_test`.
+
+### Environment variables (no secrets — see `.env.example` files)
+
+| Where | Variable | Purpose |
+|---|---|---|
+| `api/.env` | `DATABASE_URL` | PostgreSQL connection string (direct, non-pooled for migrations) |
+| | `JWT_SECRET` | Long random JWT signing secret (required; API refuses to start without it) |
+| | `PORT` | API port (default `4000`) |
+| | `APP_ORIGIN` | Exact frontend origin for REST + Socket.IO CORS |
+| | `DATABASE_SSL_ROOT_CERT` (optional) | Path to the hosted-DB CA cert; remote hosts fail closed without verified TLS |
+| | `SHADOW_DATABASE_URL` (optional) | Disposable shadow DB for `migrate dev` |
+| `web/.env.local` | `NEXT_PUBLIC_API_URL` | Browser-visible API base URL — baked in at **build** time; rebuild after changing |
 
 ## Permission matrix (enforced server-side)
 
@@ -68,13 +109,25 @@ Admins do not post public replies or internal notes in this MVP (agent's job); d
 - Stored as private `bytea` in PostgreSQL — no public path/URL. Metadata only in ticket DTOs;
   download via authenticated `GET /tickets/:id/attachment` (tenant + owner scoped, `404` otherwise).
 
-## Tests (actual results)
+## Tests (actual results — re-verified 2026-12-29 for final submission)
 
 ```sh
 cd api && npm test           # unit: 3/3 ✅ (SLA deadlines/edges + template)
-cd api && npm run test:e2e   # acceptance: 13/13 ✅ (12 scenarios + template)
-cd api && npm run build      # ✅   ·   cd web && npm run build   # ✅
+cd api && npm run test:e2e   # acceptance: 13/13 ✅ on LOCAL isolated support_test DB only (12 scenarios + template)
+cd api && npm run build      # ✅ nest build
+cd web && npx tsc --noEmit   # ✅ strict typecheck
+cd web && npm run build      # ✅ 8 routes prerendered
+cd api && npx prisma validate # ✅ schema valid
 ```
+
+Known checker caveats (pre-existing, not hidden): `tsc --noEmit` over the API's full
+`tsconfig.json` (which includes `test/`) reports 3 type errors confined to
+`test/harbor.e2e-spec.ts` (`INestApplication<App>` typing) — `src/` itself is clean and
+`nest build` (which excludes tests) passes. `eslint` over `api/src` reports pre-existing
+Prettier formatting drift plus a few unsafe-`any` findings (mostly in tests); no mass
+reformat was done at submission time. The web app has **no ESLint config**, so
+`next lint` interactively prompts to set one up — use `tsc --noEmit` + `next build`
+(which runs its type check) as the web gate.
 
 The e2e suite runs against the isolated `support_test` DB only (real DB/socket/uploads/races;
 it refuses any other database — see `api/test/e2e-setup-env.ts`). Coverage: cross-company
@@ -90,6 +143,8 @@ first-response races. See `PROGRESS.md` for the full evidence log.
    `cd api && DATABASE_URL=<direct-url> npx prisma migrate deploy`
 3. **Seed once** (idempotent; fictional data only):
    `DATABASE_URL=<direct-url> npx prisma db seed`
+   Then optionally the fictional demo tickets: `DATABASE_URL=<direct-url> npm run db:seed:demo`.
+   (Current live deployment: frontend on Vercel, API on Render against Supabase PostgreSQL — see URLs at the top.)
 4. **API** — set env `DATABASE_URL`, `JWT_SECRET` (long random), `PORT`, `APP_ORIGIN=https://<web-origin>`;
    build `npm run build`, start `npm run start:prod`. Single instance (Socket.IO rooms are in-memory);
    the host must support WebSockets (WSS) and long-lived processes. Verify `GET /health`.

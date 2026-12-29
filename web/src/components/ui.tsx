@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { cx, formatDurationShort, initials } from "@/lib/utils";
 import type { Priority, Ticket, TicketStatus } from "@/lib/types";
 
@@ -199,10 +198,6 @@ export function SlaPill({ ticket }: { ticket: Ticket }) {
   );
 }
 
-/** Back-compat wrappers for older call sites in rewritten screens. */
-export function SlaBadge({ ticket }: { ticket: Ticket }) {
-  return <SlaPill ticket={ticket} />;
-}
 /** Stitch queue priority: bold colored icon + label (no pill background). */
 export function PriorityLabel({ priority }: { priority: Priority }) {
   const meta =
@@ -254,29 +249,6 @@ export function Avatar({
   );
 }
 
-export function SkeletonRows({ rows = 5 }: { rows?: number }) {
-  return (
-    <div className="space-y-2 p-4" aria-label="Loading">
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-12 animate-pulse rounded-md bg-surface-muted" />
-      ))}
-    </div>
-  );
-}
-
-export function EmptyState({ icon, title, hint, children }: { icon: string; title: string; hint?: string; children?: ReactNode }) {
-  return (
-    <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-coral-subtle text-coral">
-        <Icon name={icon} className="text-headline-md" />
-      </div>
-      <h2 className="font-title text-title-lg text-on-surface">{title}</h2>
-      {hint ? <p className="max-w-md text-body-md text-on-surface-subtle">{hint}</p> : null}
-      {children}
-    </div>
-  );
-}
-
 export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div role="alert" className="flex items-start gap-3 rounded-md border border-error/25 bg-error-container px-4 py-3.5 text-on-error-container">
@@ -294,30 +266,8 @@ export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: (
   );
 }
 
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
-  return (
-    <label className="flex flex-col gap-1.5">
-      <span className="font-label text-label-lg text-on-surface">{label}</span>
-      {children}
-      {hint ? <span className="text-body-sm text-on-surface-subtle">{hint}</span> : null}
-    </label>
-  );
-}
-
-export const cardCls =
-  "rounded-xl border border-outline-subtle bg-surface shadow-[0_1px_2px_rgba(11,18,33,0.04),0_8px_24px_-8px_rgba(11,18,33,0.07)]";
-
 export const inputCls =
   "w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container";
 
-export const toolbarInputCls =
-  "w-full rounded border border-outline bg-surface-subtle pl-9 pr-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:bg-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container transition-colors duration-state-change";
-
 export const selectCls =
   "rounded border border-outline bg-surface pl-3 py-2 pr-8 font-body text-body-sm text-on-surface focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral-container";
-
-export const primaryBtnCls =
-  "btn-world-class group inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-coral-hover bg-coral px-5 py-2.5 font-label text-label-lg text-on-coral transition-colors duration-state-change ease-state-change hover:bg-coral-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
-
-export const secondaryBtnCls =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-outline bg-surface px-4 py-2.5 font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral disabled:cursor-not-allowed disabled:opacity-50";

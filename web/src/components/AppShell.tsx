@@ -9,7 +9,7 @@ import { CompanyBadge, Icon, Logo, RolePill } from "@/components/ui";
 import { cx } from "@/lib/utils";
 import type { CurrentUser } from "@/lib/types";
 
-export const roleHome = (role: CurrentUser["role"]) =>
+const roleHome = (role: CurrentUser["role"]) =>
   role === "CUSTOMER" ? "/my-tickets" : "/tickets";
 
 /** Stitch top shell: brand | company badge + role pill | nav tabs … live pill + logout. */
